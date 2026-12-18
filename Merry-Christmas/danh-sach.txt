@@ -1,0 +1,7 @@
+---
+layout: null
+---
+{
+  "version": "{{ site.time | date: '%s' }}",
+  "paths": [{% for item in site.static_files %}{{ item.path | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}]
+}

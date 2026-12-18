@@ -1,0 +1,110 @@
+﻿MERRY CHRISTMAS
+Hướng dẫn chỉnh thiệp trong VS Code và tạo link GitHub Pages
+══════════════════════════════════════════════════════════════
+
+1. XEM THỬ
+
+Giải nén toàn bộ ZIP trước. Mở thư mục Merry-Christmas bằng VS Code qua
+File → Open Folder. Bạn phải nhìn thấy index.html cùng cấp với anh và nhac.
+
+• Xem nhanh bản mẫu bằng cách nhấp đúp index.html.
+• Để dùng ảnh và nhạc tên tùy ý, dùng Live Server. Nhấn Ctrl + Shift + X,
+  tìm Live Server của Ritwick Dey, chọn Install. Bấm chuột phải vào
+  index.html rồi chọn Open with Live Server.
+• Không cần npm, lệnh build, tài khoản dịch vụ ảnh, camera hay API key.
+
+2. THAY ẢNH VÀ NHẠC
+
+Xóa sáu ảnh mẫu trong anh rồi chép ảnh của bạn vào đó. Xóa bài mẫu trong
+nhac rồi chép một bài của bạn vào. Không đổi tên hai thư mục này.
+Giữ nguyên danh-sach.txt vì GitHub Pages dùng tệp này để lập danh sách
+khi xuất bản. Đừng thêm tệp .nojekyll.
+
+• Khi dùng Live Server có liệt kê thư mục hoặc GitHub Pages như mục 4,
+  bạn giữ tên tệp tùy ý. Trang chọn tối đa 6 ảnh và 1 bài theo thứ tự
+  tên có xét số. Muốn tự chọn thứ tự thì thêm 01, 02, ... vào đầu tên.
+  Đặt tệp ngay trong thư mục, không lồng sâu. Tránh tên bắt đầu bằng
+  dấu chấm, dấu gạch dưới hoặc # vì GitHub Pages có thể bỏ qua.
+• Hỗ trợ JPG, JPEG, PNG, WebP, GIF, AVIF tùy trình duyệt. Nên dùng ảnh
+  chiều dài khoảng 1200–1800 px. Xuất ảnh HEIC từ iPhone sang JPG trước.
+  Ảnh bay được cắt vừa khung. Bấm vào sẽ thấy toàn ảnh theo đúng tỷ lệ.
+• MP3 là lựa chọn dễ tương thích nhất. M4A, AAC, WAV, OGG phụ thuộc máy.
+• Riêng khi nhấp đúp index.html hoặc máy chủ không cho liệt kê thư mục,
+  dùng đúng tên anh/01.jpg đến anh/06.jpg và nhac/noel.mp3. Đổi đuôi tệp
+  không chuyển đổi định dạng. Bật View → Show → File name extensions trong
+  File Explorer nếu không thấy đuôi. Tránh đặt nhầm thành 01.jpg.jpg.
+• Nhấn Ctrl + F5 để tải lại sau khi thay tệp. Nếu dùng Live Server, địa chỉ
+  thường có dạng http://127.0.0.1:5500/ và chỉ dùng thử trên máy bạn.
+
+3. SỬA LỜI CHÚC
+
+Mở loi-nhan.js, chỉ đổi phần chữ ở giữa hai dấu huyền ngược rồi Ctrl + S.
+Có thể gõ tiếng Việt, emoji và xuống dòng trong nội dung thư. Không xóa
+dấu phẩy, hai dấu huyền ngược ở hai bên hoặc dấu ngoặc của tệp. Không chèn
+ký tự huyền ngược vào bên trong câu. Giữ tiêu đề ngắn để vừa điện thoại.
+
+  tieuDe       Tiêu đề. Cụm Merry Christmas có mẫu chữ vẽ riêng.
+  dongPhu      Dòng bên dưới, ví dụ "Gửi An · Noel 2026".
+  goiY         Gợi ý chạm ở trang đầu.
+  xemAnh       Gợi ý kéo và xoay ở cảnh hai.
+  nhanThu      Nhãn bên dưới phong thư.
+  moDau        Lời chào.
+  noiDung      Phần thân lá thư. Thư dài có thể cuộn.
+  chuKy        Lời kết hoặc tên của bạn.
+
+Nếu đổi tiêu đề, trang tự dùng kiểu chữ Tuyết Đêm có dấu tiếng Việt.
+Để trống dongPhu hoặc chuKy nếu bạn muốn ẩn phần đó.
+
+4. TẠO LINK GỬI BẠN BÈ
+
+Trước khi đăng, nhớ rằng một trang GitHub Pages công khai có thể được
+bất kỳ ai xem và tải về, kể cả ảnh, nhạc, thư. Chỉ đăng nội dung bạn có
+quyền chia sẻ. Xóa tệp ở lần cập nhật sau vẫn có thể để lại lịch sử Git.
+
+1) Đăng nhập https://github.com rồi vào https://github.com/new.
+   Đặt tên repository là noel hoặc một tên viết liền, không dấu. Với
+   GitHub Free, chọn Public. Bật Add README rồi Create repository.
+2) Vào repository vừa tạo. Chọn Add file → Upload files.
+3) Mở thư mục đã giải nén trong File Explorer. Kéo cùng lúc 3 thư mục
+   anh, nhac, web và 3 tệp index.html, loi-nhan.js, danh-sach.txt vào ô tải.
+   Không tải ZIP. Không kéo luôn thư mục cha Merry-Christmas. Có thể giữ
+   HUONG-DAN.txt trên máy. Mỗi tệp tải qua web tối đa 25 MiB.
+4) Chọn Commit changes và xác nhận đưa lên nhánh main. Quay về Code và
+   kiểm tra index.html ở ngay ngoài cùng, cùng cấp với thư mục web.
+5) Vào Settings → Pages. Ở Build and deployment đặt Source thành
+   Deploy from a branch. Chọn main, /(root), bấm Save.
+6) Chờ GitHub xây trang. Xem tiến trình ở Actions. Khi thành công, trở về
+   Settings → Pages, chọn Visit site. Ví dụ tên tài khoản abc và kho noel
+   sẽ có địa chỉ https://abc.github.io/noel/ . Đây là link để gửi.
+7) Mở link trong cửa sổ ẩn danh để kiểm tra ảnh và nhạc trước khi gửi.
+
+Cập nhật sau này giữ nguyên link. Nếu dùng GitHub Desktop, clone kho về,
+xóa tệp cũ và chép tệp mới vào đúng thư mục rồi Commit to main → Push origin.
+Nếu tải bằng website, thay tệp trùng tên, hoặc xóa các tệp cũ trên GitHub
+rồi tải tệp mới vào đúng thư mục. Thay trên máy chưa tự cập nhật kho.
+Chờ lần xuất bản mới hoàn tất.
+
+5. CÁCH CHƠI VÀ XỬ LÝ NHANH
+
+• Bấm cây hoặc dòng gợi ý. Kéo bằng chuột hoặc vuốt tay để xoay. Bấm ảnh
+  để phóng to, vuốt ngang trên ảnh hoặc dùng hai nút để đổi ảnh. Nhấn
+  phong thư ở giữa để đọc. Nút cây góc trái đưa bạn trở về.
+• Nút nhạc ở góc phải. Trình duyệt có thể chặn phát có tiếng lúc mở link.
+  Nếu vậy, chạm cây hoặc bấm nốt nhạc. Hết bài sẽ tự lặp. Lựa chọn tạm dừng
+  được giữ khi bạn đi giữa hai cảnh trong cùng lần mở thiệp.
+• Nếu máy đang bật giảm chuyển động, cây hiện sẵn. Tắt tính năng này
+  trong cài đặt trợ năng của thiết bị để xem hiệu ứng đầy đủ.
+• Nếu trang lỗi 404, xem lại main, /(root) và vị trí index.html.
+  Nếu ảnh thiếu, kiểm tra tên tệp, thư mục, định dạng, và thử truy cập
+  đường dẫn của trang kèm danh-sach.txt. Sau khi GitHub Pages chạy Jekyll,
+  nội dung đó phải là danh sách JSON có đường dẫn tới ảnh và nhạc.
+• Đọc thêm
+  https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+  https://jekyllrb.com/docs/static-files/
+  https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay
+
+Mã hiệu ứng ở web/scene.js, xử lý thao tác ở web/app.js, cách tìm tệp
+ở web/media.js, giao diện ở web/style.css. Các tệp trong web/fonts gồm
+kiểu chữ riêng cùng Cormorant Garamond và DM Sans với giấy phép kèm theo.
+Sáu ảnh Noel là ảnh minh họa tạo cho bản mẫu. Bản nhạc mẫu là giai điệu
+không lời được tổng hợp cho thiệp.

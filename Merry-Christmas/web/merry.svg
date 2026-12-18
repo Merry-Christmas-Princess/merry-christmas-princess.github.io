@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-4 -4 860 122">
+  <title>Merry Christmas</title>
+  <defs>
+    <path id="M" d="M1 97Q6 92 6 83L11 11 8 5 24 4Q31 25 46 53L71 2 81 1Q79 9 79 20L83 87 87 96 66 95Q71 89 70 81L67 28 45 74 42 74 19 28 16 89 20 96Z"/>
+    <path id="R" fill-rule="evenodd" d="M2 96Q7 91 7 84L6 14 2 8Q17 5 30 6C61 8 65 50 35 56Q44 78 54 89Q61 96 65 87C65 104 51 108 42 98Q31 84 23 59L18 59 19 90 24 96ZM18 14 18 52C50 54 51 9 18 14Z"/>
+    <path id="S" d="M45 3 42 26Q38 10 28 11C12 10 12 28 25 42C38 56 47 64 44 81C42 101 19 104 9 95Q4 95 2 100L4 76Q12 98 26 90C44 78 24 60 13 47C-6 24 8 0 27 2Q36 4 40 6Z"/>
+  </defs>
+  <g fill="#ffefe4" stroke="#ffefe4" stroke-linejoin="round" stroke-width=".85">
+    <use xlink:href="#M" transform="translate(0 0) rotate(1 43 50)"/>
+    <path d="M94 12 139 11 141 28Q132 19 110 20L110 48 129 47 134 43 133 59Q126 55 110 56L111 92Q132 94 142 82L139 101 94 99 98 93 98 21Z"/>
+    <use xlink:href="#R" transform="translate(145 6) rotate(-1 25 55)"/>
+    <use xlink:href="#R" transform="translate(204 7) rotate(-2 25 55)"/>
+    <path d="M258 9 281 9 278 13 293 47 308 13 305 7 324 6Q313 20 298 55L299 93 305 100 281 101 286 94 286 56Q271 25 258 9Z"/>
+    <path d="M406 5 405 31C396 6 367 11 365 49C363 87 386 104 408 76C404 114 348 106 351 51Q353 3 389 8L401 10Z"/>
+    <path d="M414 12 437 10 432 17 433 48Q452 49 464 45L465 19 460 11 482 10 477 18 475 96 480 103 458 101 463 94 464 54 433 57 434 93 439 100 416 101 421 93 420 19Z"/>
+    <use xlink:href="#R" transform="translate(486 6) rotate(2 30 52)"/>
+    <path d="M545 14 568 12 563 18 565 94 571 99 547 100 552 93 551 21Z"/>
+    <use xlink:href="#S" transform="translate(571 5) rotate(4 26 48)"/>
+    <path d="M619 9Q641 15 679 8L681 29Q676 20 656 21L655 93 661 99 636 101 642 93 643 21Q626 21 618 30Z"/>
+    <use xlink:href="#M" transform="translate(684 2) scale(.95 1.01) rotate(2 43 50)"/>
+    <path fill-rule="evenodd" d="M768 103 773 97 795 14 805 13 827 98 832 104 810 105 814 99 809 78 784 78 780 97 785 103ZM786 70 807 70 798 33Z" transform="translate(-1 0) scale(.988 1)"/>
+    <use xlink:href="#S" transform="translate(821 8) skewX(-4) scale(.82 1)"/>
+  </g>
+</svg>

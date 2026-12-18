@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 202">
+ <defs>
+  <linearGradient id="letter" x2=".3" y2="1"><stop stop-color="#f5d6a4"/><stop offset=".45" stop-color="#ddba83"/><stop offset="1" stop-color="#fff5da"/></linearGradient>
+  <linearGradient id="paper" x2=".15" y2="1"><stop stop-color="#fffbee"/><stop offset=".6" stop-color="#fff2d4"/><stop offset="1" stop-color="#edd1a4"/></linearGradient>
+  <radialGradient id="seal" cx=".34" cy=".28" r=".7"><stop stop-color="#fc7061"/><stop offset=".48" stop-color="#bb1d23"/><stop offset=".81" stop-color="#81151d"/><stop offset="1" stop-color="#4c0718"/></radialGradient>
+  <pattern id="bars" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path stroke="#b24539" stroke-width="9" d="M5 0v18"/></pattern>
+ </defs>
+ <rect x="3" y="4" width="294" height="194" rx="8" fill="url(#letter)" stroke="#eed298"/>
+ <path fill="url(#paper)" d="M4 10l132 95L4 191ZM296 10l-132 95 132 86Z"/>
+ <path d="M4 191 140 87q10-6 20 0l136 104q0 7-7 7H11q-7 0-7-7Z" fill="url(#paper)" stroke="#c29964"/>
+ <path d="M4 12 140 129q10 8 20 0L296 12Z" fill="#9b7349" opacity=".3"/>
+ <path d="M4 11q0-7 8-7h276q8 0 8 7L161 119q-11 8-22 0Z" fill="url(#paper)" stroke="#c99760" stroke-width="1.4"/>
+ <path fill="none" stroke="#c29759" stroke-width="1.75" d="M14 10 142 110q8 6 16 0L286 10M12 191l106-81M288 191l-106-81"/>
+ <rect x="10" y="10" width="280" height="181" rx="2" stroke="url(#bars)" stroke-width="3" stroke-opacity=".75" fill="none"/>
+ <ellipse cx="151" cy="114" rx="33" ry="31" fill="#6d2606" opacity=".25"/>
+ <path d="M151 74q12-2 19 9 13 5 12 19 5 12-5 22-2 12-17 13-12 7-25-1-15-2-16-17-8-13 1-24 2-15 14-16 8-7 17-5Z" fill="url(#seal)" stroke="#ac2324"/>
+ <circle cx="150" cy="106" r="26" fill="url(#seal)" stroke="#ffab88" stroke-width="1.6"/>
+ <circle cx="150" cy="106" r="22" fill="none" stroke="#ffcb93" stroke-width="1" stroke-dasharray="1.3 3"/>
+ <path d="M150 120C120 98 144 88 150 101 156 88 180 98 150 120Z" fill="#ffce89" stroke="#ffe5aa"/>
+</svg>

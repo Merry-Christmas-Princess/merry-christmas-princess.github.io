@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#02162c">
+  <meta name="description" content="Chạm vào cây thông để mở món quà Giáng sinh của cậu.">
+  <title>Merry Christmas</title>
+  <link rel="icon" href="./web/sao.svg">
+  <link rel="preload" as="font" href="./web/fonts/CormorantGaramond_400Regular.woff" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./web/style.css">
+  <script defer src="./loi-nhan.js"></script>
+  <script defer src="./web/media.js"></script>
+  <script defer src="./web/scene.js"></script>
+  <script defer src="./web/app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+  <defs>
+    <symbol id="sprig" viewBox="0 0 112 46">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.3">
+        <path d="M109 26Q64 32 12 17M74 27Q61 18 56 10M56 26Q47 33 33 35M34 22L25 11"/>
+        <path d="M89 26Q79 27 73 15Q84 16 89 26M71 28Q60 40 51 38Q59 29 71 28M51 24Q40 21 38 9Q48 14 51 24M40 24Q28 33 18 29Q24 24 40 24" fill="currentColor" fill-opacity=".65"/>
+      </g>
+      <g fill="currentColor"><circle cx="9" cy="16" r="3.3"/><circle cx="55" cy="8" r="3.1"/><circle cx="26" cy="9" r="2"/><circle cx="31" cy="36" r="2.6"/><circle cx="86" cy="34" r="2.1"/></g>
+    </symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor" transform="skewY(-10)"><ellipse cx="6.3" cy="19" rx="3.6" ry="2.8"/><ellipse cx="17.3" cy="19" rx="3.6" ry="2.8"/></g></symbol>
+  </defs>
+</svg>
+<main id="world">
+  
+  <canvas aria-hidden="true" id="sky"></canvas>
+  <canvas aria-hidden="true" id="near"></canvas>
+  <header id="title">
+    <h1><img src="./web/merry.svg" alt="Merry Christmas"></h1>
+    <p id="dedication"></p>
+  </header>
+  <button type="button" id="sound" class="round" aria-label="Bật nhạc" title="Bật nhạc" aria-pressed="false">
+    <svg aria-hidden="true"><use href="#note"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+  </button>
+  <button type="button" id="home" class="round" title="Về cây thông" aria-label="Về cây thông" hidden>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 6 10h3l-5 6h3l-3 3h16l-3-3h3l-5-6h3Z M12 19v3" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  </button>
+  <button type="button" id="openTree" aria-label="Mở quà dưới cây thông"></button>
+  <div id="orbit" hidden>
+    <div id="photos"></div>
+    <button type="button" id="envelope" aria-label="Mở thư">
+      <img src="./web/thu.svg" alt="" draggable="false">
+      <span>Mở thư</span>
+    </button>
+  </div>
+  <div id="bottom">
+    <button type="button" id="begin">Chạm vào cây thông</button>
+    <div id="guide" hidden>Kéo để xoay · Chạm để mở</div>
+  </div>
+  <audio id="music" loop preload="auto" playsinline></audio>
+  <div id="notice" role="status" hidden></div>
+</main>
+<dialog id="viewer" aria-label="Xem ảnh">
+  <div class="stage">
+    <button class="round close" aria-label="Đóng ảnh" autofocus><svg><use href="#close"/></svg></button>
+    <div id="print"><img id="full" alt="Ảnh kỷ niệm" draggable="false"></div>
+    <nav id="pager" aria-label="Chuyển ảnh">
+      <button class="round" id="prior" aria-label="Ảnh trước"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+      <span id="count" aria-live="polite"></span>
+      <button class="round" id="next" aria-label="Ảnh sau"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    </nav>
+  </div>
+</dialog>
+<dialog id="letter" aria-label="Thư Giáng sinh">
+  <div class="stage">
+    <button class="round close" aria-label="Đóng thư" autofocus><svg><use href="#close"/></svg></button>
+    <article id="paper" tabindex="0">
+      <div class="inner">
+        <svg class="holly" viewBox="0 0 112 46" aria-hidden="true"><use href="#sprig"/></svg>
+        <h2 id="salute"></h2><div id="message"></div><p id="signature"></p>
+      </div>
+    </article>
+  </div>
+</dialog>
+<noscript>Bật JavaScript để xem thiệp Giáng sinh này nhé.</noscript>
+</body>
+</html>
