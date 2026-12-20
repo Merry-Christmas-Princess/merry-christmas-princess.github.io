@@ -520,49 +520,63 @@ class WinterScene {
     }
     c.restore();
   }
-  pickOrnament(x,y,touch){
-    if(!this.target||this.mix<.85)return null;
+  pickOrnament(clientX,clientY,touch,overButton){
+    if(!this.target||this.mix<.56)return null;
     const rect=this.canvas.getBoundingClientRect();
-    let best=null,score=Infinity;
-    for(const item of this.targets){
-      const distance=Math.hypot(x-rect.left-item.x,y-rect.top-item.y);
-      const radius=item.r*(item.p.kind===3?1.26:1);
-      const gap=Math.max(0,distance-radius);
-      if(gap>(touch?14:5))continue;
-      const rank=gap*10+distance/(radius+1)-item.z/this.size*.1;
-      if(rank<score){best=item;score=rank}
+    const x=(clientX-rect.left)*this.w/rect.width,y=(clientY-rect.top)*this.h/rect.height;
+    let best=null,bestGap=Infinity;
+    // Priority follows actual layer and drawing order, then nearest edge for small misses.
+    for(let i=this.targets.length-1;i>=0;i--){
+      const item=this.targets[i];
+      if(overButton&&!item.front)continue;
+      const dx=x-item.x,dy=y-item.y;
+      const gap=item.p.kind===3?max(abs(dx),abs(dy))-item.r*1.08:Math.hypot(dx,dy)-item.r*.94;
+      if(overButton&&gap>0)continue;
+      if(gap>max(touch?17:10,(touch?24:15)-item.r))continue;
+      if(best&&best.front&&!item.front&&bestGap<=0)continue;
+      if(gap<=0){
+        if(!best||bestGap>0||item.front&&!best.front){best=item;bestGap=gap}
+      }else if(gap<bestGap){best=item;bestGap=gap}
     }
     return best;
   }
   popOrnament(hit){
-    if(!hit||!this.target||this.reduced)return;
-    const item=this.targets.find(v=>v.p===hit.p);
-    if(!item)return;
-    this.pops.set(item.p,{x:item.x,y:item.y,r:item.r,start:this.time});
+    if(!hit||!this.target||this.pops.has(hit.p))return false;
+    const item=this.targets.find(v=>v.p===hit.p)||hit;
+    this.pops.set(hit.p,{x:item.x,y:item.y,r:item.r,start:performance.now()});
+    return true;
   }
   drawBursts(c){
     if(!this.target){this.pops.clear();return}
+    const now=performance.now();
     for(const [p,b] of this.pops){
-      const age=this.time-b.start;
-      if(age>=1.08){this.pops.delete(p);continue}
-      if(age>.72)continue;
-      const u=age/.72,travel=1-pow(1-u,3),red=p.kind===2;
-      const reach=min(115,max(48,b.r*5.7));
+      const age=(now-b.start)/1000;
+      if(age>=1.68){this.pops.delete(p);continue}
+      const u=age/1.68, spread=1-Math.exp(-age*6.8);
+      const reach=min(90,max(43,b.r*4.5))*(this.reduced?.38:1);
       c.save();c.translate(b.x,b.y);
-      c.globalAlpha=.78*(1-u)*(1-u);
-      sprite(c,sun,0,0,reach*(.42+.45*u));
-      c.strokeStyle=red?'#ffbec6':'#fff2b3';c.lineWidth=1.6*(1-u);
-      c.beginPath();c.arc(0,0,travel*reach*.59,0,TAU);c.stroke();
-      for(let i=0;i<22;i++){
-        const a=i*2.4+p.ph,d=travel*reach*(.49+.54*sin(15.7+i*43.3)**2);
-        const x=cos(a)*d,y=sin(a)*d+u*u*26;
-        const r=(1-u)*max(2,min(5,b.r*.37))*(.75+.3*cos(i));
-        c.globalAlpha=(1-u*u)*.96;
-        sprite(c,i%4?gold:snow,x,y,r*3);
-        const color=i%4===0?'#fff9e4':red?(i%2?'#ff3555':'#ff9587'):(i%2?'#ffc128':'#ffed8a');
-        if(p.kind===3){
-          c.save();c.translate(x,y);c.rotate(a+u*6);c.fillStyle=color;c.fillRect(-r,-r,2*r,2*r);c.restore();
-        }else disk(c,x,y,r,color);
+      if(age<.28){
+        c.globalAlpha=.94*(1-age/.28);
+        sprite(c,white,0,0,reach*.83);
+        c.strokeStyle='#e2fbff';c.lineWidth=1.25;
+        c.beginPath();c.arc(0,0,reach*spread*.48,0,TAU);c.stroke();
+      }
+      for(let j=0;j<27;j++){
+        const a=j*2.4+p.ph,rad=reach*(.5+.56*sin(15.7+j*43.3)**2)*spread;
+        const x=cos(a)*rad+u*10*sin(j+age*5);
+        const y=sin(a)*rad*.92+u*u*(119+85*cos(j*7)**2)+u*30;
+        c.save();c.translate(x,y);c.rotate(a+u*2.5);
+        c.globalAlpha=(1-smooth((u-.54)/.46))*(.86+.14*cos(j+u*8));
+        if(j%2===0){
+          c.scale(.72+.39*cos(j)**2,.72+.39*cos(j)**2);
+          c.strokeStyle='#fff';c.lineWidth=1.35;c.lineCap='round';c.beginPath();
+          for(let n=0;n<6;n++){
+            c.rotate(PI/3);c.moveTo(0,0);c.lineTo(0,-6);
+            c.moveTo(-1.8,-4.6);c.lineTo(0,-3);c.lineTo(1.8,-4.6);
+          }
+          c.stroke();
+        }else disk(c,0,0,1.5+j%3*.4,'#fff');
+        sprite(c,snow,0,0,9);c.restore();
       }
       c.restore();
     }
@@ -616,12 +630,12 @@ class WinterScene {
       }
       if(x<-38||x>w+38||y<-38||y>h+38||alpha<.035)continue;
       if(p.kind){
-        if(fog&&this.pops.has(p)){
-          const phase=smooth((t-this.pops.get(p).start-.68)/.4);
+        if(out&&this.pops.has(p)){
+          const phase=smooth((performance.now()-this.pops.get(p).start-1210)/420);
           if(!phase)continue;
           alpha*=phase;r*=phase;
         }
-        if(k>.85&&alpha>.2&&!this.pops.has(p))this.targets.push({x,y,z,r,p});
+
         const item={x,y,z,r,alpha,p};(z<0?back:over).push(item);continue;
       }
       const flick=.6+.4*sin(t*(.94+p.key)+p.ph)**2;
@@ -646,6 +660,7 @@ class WinterScene {
         const dst=k>.5&&z>s*.53&&Math.hypot(x-cx,y-cy)>stretch*.097?fg:c;
         dst.globalAlpha=min(1,alpha*(p.kind===2?1.22:1.16));
         const scale=1+.06*sin(t*1.2+p.ph);
+        if(k>=.56&&alpha>.035&&!this.pops.has(p))this.targets.push({x,y,z,r:r*scale,p,front:dst===fg});
         if(p.kind===3)cube(dst,x,y,r*scale,p.ph+t*.31+this.angle,t*.25+2*p.ph+this.pitch);
         else sprite(dst,balls[p.kind-1],x,y,r*scale);
         if(p.kind!==2&&p.b>.62){dst.globalAlpha*=.64;sprite(dst,gold,x-r*.22,y-r*.45,r*2.04)}
