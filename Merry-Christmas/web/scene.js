@@ -174,7 +174,7 @@ function winterLight(c,w,h,orbit){
   c.restore();
 }
 function orbitSky(w,h,cx,cy){
-  const c=surface(w*.7,h*.7);
+  const c=surface(w*.55,h*.55);
   c.scale(c.canvas.width/w,c.canvas.height/h);
   c.fillStyle='#041020';c.fillRect(0,0,w,h);
   halo(c,cx,cy,w*.61,h*.7,'#406d85dd');
@@ -408,8 +408,8 @@ class WinterScene {
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.age=0;this.time=0;this.mix=0;this.target=0;this.angle=.018;this.pitch=0;
     this.speed=0;this.pitchV=0;this.dragging=false;this.hot=false;
-    this.tier=1;this.headroom=0;this.pressure=0;this.quality=.88;this.frameMean=1/60;this.adjustTime=0;this.cam=camera(0,0);
-    this.cloud=makeField(15200);
+    this.tier=1;this.headroom=0;this.pressure=0;this.quality=.76;this.frameMean=1/60;this.adjustTime=0;this.cam=camera(0,0);
+    this.cloud=makeField(12800);
     for(const p of this.cloud){p.cph=cos(p.ph);p.sph=sin(p.ph)}
     this.targets=[];this.pops=new Map();
     this.visitors=[];
@@ -429,8 +429,8 @@ class WinterScene {
   resize(){
     const w=this.w=this.canvas.clientWidth,h=this.h=this.canvas.clientHeight;
     if(!w||!h)return;
-    const cap=[1250000,2450000,5250000][this.tier];
-    const d=this.dpr=max(.78,min(sqrt(cap/(w*h)),[1.22,1.8,2.7][this.tier],max(this.tier===2?1.5:1,devicePixelRatio||1)));
+    const cap=[1150000,1840000,2850000][this.tier];
+    const d=this.dpr=max(.78,min(sqrt(cap/(w*h)),[1.15,1.55,2.05][this.tier],max(this.tier===2?1.2:1,devicePixelRatio||1)));
     for(const canvas of [this.canvas,this.near]){
       if(canvas.width!==Math.ceil(w*d))canvas.width=Math.ceil(w*d);
       if(canvas.height!==Math.ceil(h*d))canvas.height=Math.ceil(h*d);
@@ -650,7 +650,7 @@ class WinterScene {
   field(c,grow,k){
     this.targets.length=0;
     const {time:t,w,h,size:s,top,cx,cy,cam,spanX,spanY}=this;
-    const count=~~((w*h<500000?9600:15200)*this.quality);
+    const count=~~((w*h<500000?7900:12800)*this.quality);
     const sx=sin(t*.57),cxp=cos(t*.57),sy=sin(t*.47),cyp=cos(t*.47);
     const bob=sin(t*.65),sway=cos(t*.65);
     const turn=t*.255,ct=cos(turn),st=sin(turn);
@@ -773,11 +773,11 @@ class WinterScene {
         this.adjustTime=0;
         const slow=this.frameMean>.023,fast=this.frameMean<.0188;
         if(slow)this.quality=max(.36,this.quality-.064);
-        else if(fast)this.quality=min(1,this.quality+.034);
+        else if(fast)this.quality=min(1,this.quality+.022);
         this.pressure=slow&&this.quality<.61?this.pressure+1:0;
-        this.headroom=fast&&this.quality>.78?this.headroom+1:0;
+        this.headroom=fast&&this.quality>.88?this.headroom+1:0;
         if(!this.dragging&&this.age>3.4&&(this.mix===0||this.mix===1)){
-          const next=this.pressure>=3?max(0,this.tier-1):this.headroom>=8?min(2,this.tier+1):this.tier;
+          const next=this.pressure>=3?max(0,this.tier-1):this.headroom>=12?min(2,this.tier+1):this.tier;
           if(next!==this.tier){
             this.tier=next;
             this.pressure=this.headroom=0;
