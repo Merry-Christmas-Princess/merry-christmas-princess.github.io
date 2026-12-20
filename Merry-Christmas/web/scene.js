@@ -627,6 +627,27 @@ class WinterScene {
     bloom.drawImage(this.canvas,0,0,bloom.canvas.width,bloom.canvas.height);
     c.save(); c.globalCompositeOperation='screen'; c.globalAlpha=.30-.135*k;
     c.drawImage(bloom.canvas,0,0,w,h); c.restore();
+    // A small faceted gold star above the bloom keeps the five tips legible.
+    if(k<.46&&p>.91){
+      c.save();
+      c.globalAlpha=smooth((p-.91)/.09)*(1-smooth(k/.46));
+      c.translate(cx,top+s*.011);
+      const r=s*.036*(1+.036*cos(this.time*2.1));
+      const points=Array.from({length:10},(_,i)=>{
+        const angle=i*PI/5-PI/2,rad=i%2?r*.46:r;
+        return [cos(angle)*rad,sin(angle)*rad];
+      });
+      c.lineJoin='round';
+      c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.closePath();
+      c.lineWidth=max(1.6,r*.12);c.strokeStyle='#a86112';c.stroke();
+      c.lineWidth=max(.9,r*.065);c.strokeStyle='#fffad8';c.stroke();
+      for(let i=0;i<10;i++){
+        c.beginPath();c.moveTo(0,0);c.lineTo(...points[i]);c.lineTo(...points[(i+1)%10]);c.closePath();
+        c.fillStyle=i%2?'#fff4a0':'#ffae26';c.fill();
+      }
+      sprite(c,sun,0,0,r*.68);
+      c.restore();
+    }
     this.fall(fg,true);this.drawBursts(fg);
     this.onFrame?.(k);
   }
