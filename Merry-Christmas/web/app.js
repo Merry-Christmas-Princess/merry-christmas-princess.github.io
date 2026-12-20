@@ -234,7 +234,7 @@
     el.onpointerenter=()=>{scene.hot=true};
     el.onpointerleave=()=>{scene.hot=false};
   }
-  let drag=null,dragged=false;
+  let drag=null,dragged=false,popped=false;
   // Keep the snow in the active layer, including a newly opened photo or letter.
   const flakes=new Set();
   function scatter(x,y,trail=false,treeTap=false){
@@ -273,20 +273,25 @@
     scatter(e.clientX,e.clientY,false,true);
   },true);
   orbit.addEventListener('click',e=>{
+    if(e.detail&&popped){popped=false;e.stopImmediatePropagation();e.preventDefault()}
+  },true);
+  orbit.addEventListener('click',e=>{
     if(!dragged&&e.detail)scatter(e.clientX,e.clientY);
   });
   let snowAt=-Infinity;
   orbit.addEventListener('pointerdown',e=>{
     if(drag||!e.isPrimary||e.button!==0)return;
     dragged=false;scene.dragging=true;scene.speed=0;scene.pitchV=0;
-    const hit=e.target.closest('button')?null:scene.pickOrnament(e.clientX,e.clientY,e.pointerType==='touch');
-    drag={hit,id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,startX:e.clientX,startY:e.clientY};
+    popped=false;
+    const touch=e.pointerType!=='mouse',overButton=!!e.target.closest('button');
+    const hit=scene.pickOrnament(e.clientX,e.clientY,touch,overButton);
+    drag={hit,touch,overButton,id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,startX:e.clientX,startY:e.clientY};
     // Gắn bắt con trỏ vào phần tử được chạm để một cú bấm vẫn đến ảnh đó.
     e.target.setPointerCapture(e.pointerId);
   });
   orbit.addEventListener('pointermove',e=>{
     if(!drag||drag.id!==e.pointerId)return;
-    if(!dragged&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<6)return;
+    if(!dragged&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<(drag.touch?10:6))return;
     dragged=true;orbit.classList.add('moving');
     if(e.timeStamp-snowAt>=42){
       scatter(e.clientX,e.clientY,true);
@@ -302,7 +307,10 @@
   });
   function release(e) {
     if(!drag||e.pointerId!==drag.id)return;
-    if(!dragged&&e.type==="pointerup")scene.popOrnament(drag.hit);
+    if(!dragged&&e.type==='pointerup'){
+      const hit=drag.hit||scene.pickOrnament(e.clientX,e.clientY,drag.touch,drag.overButton);
+      popped=scene.popOrnament(hit);
+    }
     if(e.timeStamp-drag.t>88||scene.reduced){scene.speed=0;scene.pitchV=0}
     drag=null;scene.dragging=false;orbit.classList.remove('moving');
   }
