@@ -81,7 +81,7 @@
   ];
   function computeLayout(){
     const {w,h}=scene;
-    const width=min(w*.195,h*.119,147), mailW=1.3*min(w*.187,h*.103,118);
+    const width=min(w*.195,h*.119,147), mailW=(1.3*2/3)*min(w*.187,h*.103,118);
     dimensions={width,mailW};
     ui.style.setProperty('--card',width+'px');ui.style.setProperty('--mail',mailW+'px');
   }
@@ -227,7 +227,8 @@
   orbit.addEventListener('pointerdown',e=>{
     if(drag||!e.isPrimary||e.button!==0)return;
     dragged=false;scene.dragging=true;scene.speed=0;scene.pitchV=0;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,startX:e.clientX,startY:e.clientY};
+    const hit=e.target.closest('button')?null:scene.pickOrnament(e.clientX,e.clientY,e.pointerType==='touch');
+    drag={hit,id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,startX:e.clientX,startY:e.clientY};
     // Gắn bắt con trỏ vào phần tử được chạm để một cú bấm vẫn đến ảnh đó.
     e.target.setPointerCapture(e.pointerId);
   });
@@ -249,6 +250,7 @@
   });
   function release(e) {
     if(!drag||e.pointerId!==drag.id)return;
+    if(!dragged&&e.type==="pointerup")scene.popOrnament(drag.hit);
     if(e.timeStamp-drag.t>88||scene.reduced){scene.speed=0;scene.pitchV=0}
     drag=null;scene.dragging=false;orbit.classList.remove('moving');
   }
