@@ -492,14 +492,18 @@ function glade(c,scene){
   c.globalAlpha=alpha*(.57+.12*sin(.31*t));
   c.drawImage(scene.veil,w*(-.21+.044*sin(.17*t)),h*(.09+.024*cos(.24*t)),w*.82,h*.4);
   c.globalAlpha=alpha;
-  const q=(t+8)%15;
-  if(q<1.28){
-    const u=q/1.28,x=w*(.39-.31*u),y=h*(.09+.24*u);
-    c.globalAlpha=alpha*sin(Math.PI*u);
-    const ray=c.createLinearGradient(x,y,x+.102*w,y-.079*h);
+  for(let lane=0;lane<4;lane++){
+  const beat=t+.20*sin(t*1.48)-lane*.17,cycle=Math.floor(beat/1.46),q=beat-cycle*1.46,n=cycle*4+lane;
+  if(cycle<0 || lane>=2+cycle%3)continue;
+  if(q<.34){
+    const u=q/.34,dx=min(w*.31,h*.58),dy=h*(.13+.12*((n*.38197)%1));
+    const x=dx*.93+(w-dx)*(.08+.91*((n*.61803+.2)%1))-dx*u,y=h*(.045+.27*((n*.75488+.17)%1))+dy*u;
+    c.globalAlpha=alpha*sin(Math.PI*u)*(lane===0?1:.68);
+    const ray=c.createLinearGradient(x,y,x+.32*dx,y-.32*dy);
     ray.addColorStop(0,'#fffdeb');ray.addColorStop(1,'#bcfaff00');
-    c.strokeStyle=ray;c.lineWidth=1.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+.102*w,y-.079*h);c.stroke();
-    sprite(c,snow,x,y,12);
+    c.strokeStyle=ray;c.lineWidth=1.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+.32*dx,y-.32*dy);c.stroke();
+    sprite(c,snow,x,y,lane===0?12:8);
+  }
   }
   for(let i=0;i<36;i++){
     const glow=sin(t*(1.3+i%4*.25)+i*7.83);
