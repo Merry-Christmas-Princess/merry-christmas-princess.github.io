@@ -222,6 +222,52 @@ function makeField(n) {
   }
   return list;
 }
+const visitorWings=[...wings,wing('#49ffbb','#c1fff1'),wing('#ff7052','#ffe6be'),wing('#658cff','#dbe9ff')];
+const visitorColors=['#ffbf25','#54edff','#ff89be','#d8aaff','#49ffbb','#ff7052','#658cff'];
+function paintVisitors(c,scene){
+  if(!scene.visitors.length)return;
+  const now=performance.now();
+  for(let i=scene.visitors.length-1;i>=0;i--){
+    const b=scene.visitors[i],t=(now-b.start)*.001;
+    if(t>=5){scene.visitors.splice(i,1);continue}
+    const {size,k,phase,direction}=b,color=visitorColors[k];
+    const flight=q=>{
+      const u=q/5,swirl=min(scene.w*.115,76),lift=min(scene.h*.27,186);
+      const dx=direction*(u*min(scene.w*.23,260)+swirl*(sin(q*1.84+phase)-sin(phase))*.66+15*sin(4*q));
+      const dy=(b.y<lift+44?1:-1)*lift*u+22*(cos(q*2.7+phase)-cos(phase))+7*sin(q*5);
+      const fold=(v,m)=>m-abs(((v%(2*m))+2*m)%(2*m)-m);
+      return scene.reduced?[b.x,b.y]:[fold(b.x+dx,scene.w),fold(b.y+dy,scene.h)];
+    };
+    const [x,y]=flight(t),fade=1-smooth((t-4.79)/.21);
+    const flap=scene.reduced?.9:.22+.78*pow(.5+.5*cos(11*t+.35*sin(4*t)),.7);
+    c.save();
+    for(let j=1;j<=22&&j*.031<t;j++){
+      const [a,d]=flight(t-j*.031);
+      c.globalAlpha=.78*fade*(1-j/23);
+      disk(c,a+sin(j*63)*4,d+cos(j*17)*4,1.9-j*.068,color);
+      if(j%4===0)sprite(c,snow,a,d,6);
+    }
+    c.translate(x,y);
+    c.globalAlpha=fade;
+    halo(c,0,0,size*.88,size*.85,color+'6e');
+    c.save();
+    c.rotate(scene.reduced?0:direction*.28+.42*sin(t*2.4+phase));
+    const scale=size/264*(.55+.45*smooth(t/.14))*fade;
+    c.scale(scale,scale);
+    for(const side of [-1,1]){
+      c.save();c.scale(side*flap,1);c.transform(1,-.22*(1-flap),0,1,0,0);
+      c.drawImage(visitorWings[k],-4,-119);c.restore();
+    }
+    sprite(c,white,0,0,42);c.restore();
+    if(t>4.67&&!scene.reduced){
+      const v=(t-4.67)/.33;
+      c.globalAlpha=sin(PI*v);
+      sprite(c,white,0,0,size*.74);
+      for(let j=0;j<12;j++)disk(c,cos(j*2.4)*v*size*.61,sin(j*2.4)*v*size*.61,2*(1-v),color);
+    }
+    c.restore();
+  }
+}
 class WinterScene {
   constructor(canvas) {
     this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});
@@ -231,6 +277,16 @@ class WinterScene {
     this.speed=0;this.pitchV=0;this.dragging=false;this.hot=false;
     this.quality=1;this.cam=camera(0,0);
     this.cloud=makeField(12800);this.targets=[];this.pops=new Map();
+    this.visitors=[];
+    document.getElementById('world').addEventListener('click',e=>{
+      if(!e.detail||this.target||this.mix>.01||e.target.closest('#sound,#home,#orbit'))return;
+      const rect=this.canvas.getBoundingClientRect();
+      const x=e.clientX-rect.left,y=e.clientY-rect.top;
+      const direction=x<this.w*.28?1:x>this.w*.72?-1:Math.random()<.5?-1:1;
+      this.visitors.push({x,y,direction,start:performance.now(),phase:Math.random()*TAU,
+        k:Math.floor(Math.random()*visitorWings.length),size:min(72,max(44,this.w*.085))*(.84+.22*Math.random())});
+      if(this.visitors.length>24)this.visitors.shift();
+    },true);
     const rnd=randomFrom(623);
     this.flakes=Array.from({length:850},()=>({x:rnd(),y:rnd(),phase:rnd()*TAU,
       depth:pow(rnd(),3),v:rnd(),r:rnd()}));
@@ -659,7 +715,7 @@ class WinterScene {
     bloom.drawImage(this.canvas,0,0,bloom.canvas.width,bloom.canvas.height);
     c.save(); c.globalCompositeOperation='screen'; c.globalAlpha=.30-.135*k;
     c.drawImage(bloom.canvas,0,0,w,h); c.restore();
-    this.fall(fg,true);this.drawBursts(fg);
+    this.fall(fg,true);this.drawBursts(fg);paintVisitors(fg,this);
     this.onFrame?.(k);
   }
   project(x,y,z){return project(this.cam,x,y,z,{})}
