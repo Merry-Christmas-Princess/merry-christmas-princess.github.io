@@ -6,7 +6,7 @@ window.THIEP = {
   xemAnh: ``,
   nhanThu: ``,
   dongPhu: `Mùa đông nhưng không lạnh`,
-  moDau: `Trúc ơi!`,
+  moDau: `Trúc ơi,`,
   noiDung: `Noel năm nay ngoài trời không lạnh rồi nên tui không thể để bên trong bà lạnh được.
 
 Thanh Trúc cười lên xinh muốn chít luôn nên hãy cười nhiều nhiều lên, đừng để nổi buồn làm mất đi nụ cười đó.`,
