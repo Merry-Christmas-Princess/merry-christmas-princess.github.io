@@ -214,10 +214,15 @@
       const x=4+(i+.25)*92/total, size=12+(i*7%13), duration=12500+(i*1319%8300);
       star.style.cssText='position:absolute;top:-32px;color:#e5faff;text-shadow:0 0 7px #80dcff;font-family:Arial,sans-serif;line-height:1;left:'+x+'%;font-size:'+size+'px;opacity:'+(.38+.08*(i%5));
       treeSnow.append(star);
-      const sway=(i%2?1:-1)*(13+i%4*4);
-      star.animate([0,1,2,3,4,5,6].map(j=>({
-        transform:'translate3d('+Math.round(sway*sin(j*1.57))+'px,calc('+(j*100/6)+'dvh + '+j*11+'px),0) rotate('+(i*31+j*26)+'deg)'
-      })),{duration,delay:-duration*((.08+i*.618034)%1),iterations:Infinity});
+      const phase=i*2.4,sway=12+(i%4)*4,turn=i%2?1:-1;
+      const frames=Array.from({length:49},(_,j)=>{
+        const u=j/48,a=u*PI*2;
+        const x=sway*(sin(a*1.56+phase)+.32*sin(3.4*a+phase)) + 9*sin(a+.4);
+        const y=100*u+1.1*sin(1.86*a+phase);
+        const spin=i*31+turn*(u*142+23*sin(1.7*a+phase));
+        return {transform:'translate3d('+x+'px,calc('+y+'dvh + '+u*78+'px),0) rotate('+spin+'deg) scaleX('+(.82+.17*cos(a*2+phase))+')'};
+      });
+      star.animate(frames,{duration,delay:-duration*((.08+i*.618034)%1),iterations:Infinity});
     }
   }
   scene.onFrame=frame;
