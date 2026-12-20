@@ -92,7 +92,8 @@
   }
   function frame(k) {
     if(!k && !scene.target){orbit.hidden=true;return}
-    const {cx,cy,pitch,angle,time:t,w,h,spanX,spanY}=scene;
+    const {cx,cy,angle,time:t,w,h,spanX,spanY}=scene;
+    const pitch=Math.asin(sin(scene.pitch));
     const {width,mailW}=dimensions;
     const openTime=t-(scene.opened||0);
     const layout=cards.map((el,i)=>{
@@ -156,7 +157,7 @@
     treeBtn.hidden=begin.hidden=open;
     $('home').hidden=$('guide').hidden=!open;
     computeLayout();
-    if(open)$('home').focus({preventScroll:true});else begin.focus({preventScroll:true});
+    if(open)$('home').focus({preventScroll:true});else treeBtn.focus({preventScroll:true});
   }
   treeBtn.onclick=begin.onclick=()=>change(true);
   $('home').onclick=()=>change(false);
@@ -179,7 +180,7 @@
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     const da=dx*4.3/scene.w,dp=dy*3.3/scene.h;
     const dt=max(9,e.timeStamp-drag.t)*.001;
-    scene.angle+=da; scene.pitch=min(1.07,max(-1.07,scene.pitch+dp));
+    scene.angle+=da; scene.pitch+=dp;
     scene.speed=.42*scene.speed+.58*max(-3.7,min(3.7,da/dt));
     scene.pitchV=max(-1.5,min(1.5,dp/dt));
     drag.x=e.clientX;drag.y=e.clientY;drag.t=e.timeStamp;
