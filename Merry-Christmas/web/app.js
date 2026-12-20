@@ -64,11 +64,11 @@
   const greeting=new Audio();
   greeting.preload='none';
   greeting.src='https://cdn.freesound.org/previews/331/331333_1053041-lq.mp3';
-  let bellCtx,voicing=false,stopWatch,loadWatch,savedVolume,utterance;
+  let bellCtx,voicing=false,stopWatch,loadWatch,utterance;
   function quietSanta(){
     if(!voicing)return;
     voicing=false;clearTimeout(stopWatch);clearTimeout(loadWatch);
-    greeting.pause();audio.volume=savedVolume;
+    greeting.pause();audio.volume=scene.helloBusy?.15:.52;
     if(utterance){utterance=null;window.speechSynthesis?.cancel()}
     santa.removeAttribute('aria-busy');
   }
@@ -87,8 +87,8 @@
   greeting.onplaying=()=>{clearTimeout(loadWatch);if(!voicing||utterance)greeting.pause()};
   greeting.onerror=saySanta;
   santa.onclick=()=>{
-    if(voicing||scene.target)return;
-    voicing=true;savedVolume=audio.volume;audio.volume=.15;
+    if(voicing||scene.helloBusy||scene.target)return;
+    voicing=true;audio.volume=.15;
     santa.setAttribute('aria-busy','true');
     stopWatch=setTimeout(quietSanta,10500);
     try{
@@ -108,7 +108,7 @@
   let cards=[],current=0,dimensions,closed=false;
   media.then(data=>{
     noSong=!data.song;
-    if(data.song){audio.src=data.song;audio.volume=.68;startSong()}
+    if(data.song){audio.src=data.song;audio.volume=.52;startSong()}
     for(const src of data.photos){
       const card=document.createElement('button'), image=new Image();
       card.type='button';card.className='card';card.style.background='linear-gradient(135deg,#fffefa,#f1e7d8)';card.style.outline='1px solid #fff2bfbd';card.style.boxShadow='0 6px 14px #020c249e,0 0 12px #ffe7af69,inset 0 0 7px #ae855331';
@@ -200,7 +200,11 @@
     el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) perspective(780px) rotateZ('+spin+'deg) rotateY('+turn+'deg) rotateX('+tilt+'deg) scale('+scale+')';
     el.style.zIndex=String(25+Math.round(z*11));
   }
+  let ducked=false;
   function frame(k) {
+    const talking=!!scene.helloBusy&&!scene.target;
+    if(!voicing&&ducked!==talking){ducked=talking;audio.volume=talking?.15:.52}
+
     if(!k && !scene.target){orbit.hidden=true;return}
     const {cx,cy,angle,time:t,w,h,spanX,spanY}=scene;
     const pitch=Math.asin(sin(scene.pitch));
@@ -353,7 +357,7 @@
     }
   }
   ui.addEventListener('pointerdown',e=>{
-    if(santa.contains(e.target)||scene.target||scene.mix>.01||!e.isPrimary||e.button!==0||musicButton.contains(e.target)||$('home').contains(e.target))return;
+    if(scene.pal.contains(e.target)||santa.contains(e.target)||scene.target||scene.mix>.01||!e.isPrimary||e.button!==0||musicButton.contains(e.target)||$('home').contains(e.target))return;
     scatter(e.clientX,e.clientY,false,true);
   },true);
   orbit.addEventListener('click',e=>{
