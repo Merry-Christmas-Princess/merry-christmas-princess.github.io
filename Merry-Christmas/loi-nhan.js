@@ -3,7 +3,7 @@
 window.THIEP = {
   tieuDe: `Merry Christmas`,
   goiY: `Đụng vô cây thông nhóe!`,
-  xemAnh: `Kéo để xoay · Chạm để mở`,
+  xemAnh: ``,
   nhanThu: ``,
   dongPhu: `Đông nhưng không lạnh`,
   moDau: `Gửi Thanh Trúc,`,
