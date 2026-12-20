@@ -527,13 +527,13 @@ function makeField(n) {
       item.h=slots[band]+.028*sin(j*2.37+band*.95);
       theta=TAU*(j+.21)/n+band*2.39996;
       item.kind=4+(j+band+Math.floor(band/2))%3;
-      item.rad=.012+.308*item.h;
+      item.rad=.006+.273*item.h;
       if(++j===n){band++;j=0}
     }else{
       const q=(other+.5)/140;
       item.h=.085+.89*pow(q,.64);
       theta=other*2.399963+sin(other*4.74)*.075;
-      item.rad=(.011+.316*pow(item.h,1.05))*(.82+.17*item.key);
+      item.rad=(.011+.316*pow(item.h,1.05))*(.74+.14*item.key);
       other++;
     }
     item.co=cos(theta);item.si=sin(theta);
@@ -964,7 +964,7 @@ class WinterScene {
   // Hai dây sáng có cùng chiều cao với phần tán đang kết tụ.
   spiral(c,grow,front,silver) {
     const {size:s,top,cx,time:t}=this;
-    const turns=silver?4.18:4.57,phase=(silver?2.55:-.2)+t*.31;
+    const turns=silver?4.18:4.57,phase=(silver?2.55:-.2)+t*.255;
     const rad=(q)=>(.006+.365*pow(1-q,.98)+(silver?.038:0))*(.1+.9*smooth(q/.066));
     const cutoff=clip(grow),steps=~~(cutoff*760)+1;
     const path=new Path2D();
@@ -1167,14 +1167,14 @@ class WinterScene {
         const depth=(p.si*ca+p.co*sa);
         z=rr*depth;
         x=cx+rr*(p.co*ca-p.si*sa)*(1+2.5*sin(k*PI));
-        y=top+s*(.029+v*.896+fly*(.06+.14*p.key))+z*(p.kind>=4?.066:.115)+s*(p.kind?.009:.003)*(p.sph*sway+p.cph*bob);
+        y=top+s*(.029+v*.896+fly*(.06+.14*p.key))+z*(p.kind>=4?.066:.115)+s*(p.kind?.0016:.003)*(p.sph*sway+p.cph*bob);
         if(k>0)y=cy+(y-cy)*(1+2.5*sin(k*PI));
         if(fly)y+=s*fly*.09*sin(p.ph+t*2);
         if(fly)y=min(y,this.base-s*(.005+fly*.025));
         r=p.size*s*(1+z/s*.29)*(.74+.26*eased);
         alpha=smooth(g*2.6)*(.79+.21*depth);
         if(p.kind)alpha*=smooth((g-.16)*2.3);
-        if(p.kind){alpha*=.10+.9*smooth((depth+.62)*1.22); r*=p.kind>=4?.66+.27*v:.83+.19*v; }
+        if(p.kind){alpha*=.10+.9*smooth((depth+.62)*1.22); r*=p.kind>=4?.63+.235*v:.76+.205*v; }
       }
       if(out){
         if(!p.kind&&i%5===0&&k>.1)alpha*=1-smooth((k-.1)/.8);
@@ -1226,12 +1226,34 @@ class WinterScene {
       for(const {x,y,r,z,alpha,p} of list){
         const dst=k>.5&&z>s*.53&&Math.hypot(x-cx,y-cy)>stretch*.097?fg:c;
         dst.globalAlpha=min(1,alpha*(p.kind===2?1.22:1.16));
-        const scale=1+.06*sin(t*1.2+p.ph);
+        const scale=1+(.012+.048*k)*sin(t*1.2+p.ph);
+        if(k<.38&&r>2.2){
+          const fade=1-smooth(k/.38),big=p.kind>=4;
+          const side=x<cx?1:-1,hook=y-r*(big?.84:.91),root=hook-min(s*.022,r*.72);
+          dst.save();dst.globalAlpha*=fade;
+          sprite(dst,mint,x,hook,r*2.2);
+          dst.strokeStyle='#fee5a2ce';dst.lineWidth=max(.55,min(1.1,r*.104));
+          dst.beginPath();dst.moveTo(x,hook+1);dst.lineTo(x,root);dst.stroke();
+          disk(dst,x,hook,max(.74,r*.128),'#ffe190');
+          dst.translate(x,root);dst.scale(side,1);
+          const len=min(s*.051,r*2.45);
+          dst.strokeStyle='#6fe4bead';dst.lineWidth=.9;
+          dst.beginPath();dst.moveTo(-len*.19,1);dst.quadraticCurveTo(len*.34,-len*.04,len,-len*.35);dst.stroke();
+          for(let j=0;j<9;j++){
+            const f=j/9,ax=f*len,ay=-len*f*f*.34;
+            dst.strokeStyle=j%2?'#baffdfb8':'#51d7adbf';
+            dst.beginPath();dst.moveTo(ax,ay);
+            dst.lineTo(ax-len*.26,ay+len*(j%2?.21:-.115));dst.stroke();
+          }
+          sprite(dst,gold,0,0,min(11,r*.82));dst.restore();
+        }
         if(k>=.56&&alpha>.035&&!this.pops.has(p))this.targets.push({x,y,z,r:r*scale,p,front:dst===fg});
         if(p.kind>=4){
-          dst.save();dst.translate(x,y);dst.rotate(.31*sin(p.ph+t*1.04)+.12*cos(this.angle+p.ph));
+          dst.save();dst.translate(x,y);dst.rotate((.075+.235*k)*sin(p.ph+t*1.04)+.12*cos(this.angle+p.ph));
           sprite(dst,festive[p.kind-4],0,0,r*scale*1.14);
-          dst.restore();continue;
+          dst.restore();
+          if(k<.38){dst.save();dst.globalAlpha*=.49*(1-smooth(k/.38));sprite(dst,mint,x-r*.47,y-r*.51,r*1.45);disk(dst,x-r*.48,y-r*.53,1.05,"#e0fff1");dst.restore()}
+          continue;
         }
         if(p.kind===3)cube(dst,x,y,r*scale,p.ph+t*.31+this.angle,t*.25+2*p.ph+this.pitch);
         else sprite(dst,balls[p.kind-1],x,y,r*scale);
