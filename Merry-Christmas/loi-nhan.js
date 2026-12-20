@@ -5,10 +5,10 @@ window.THIEP = {
   goiY: `Đụng vô cây thông nhóe!`,
   xemAnh: ``,
   nhanThu: ``,
-  dongPhu: `Đông nhưng không lạnh`,
-  moDau: `Gửi Thanh Trúc,`,
-  noiDung: `Đêm nay Noel ngoài trời không lạnh rồi nên tui không thể để bên trong bà lạnh được.
+  dongPhu: `Mùa đông nhưng không lạnh`,
+  moDau: `Trúc ơi!`,
+  noiDung: `Noel năm nay ngoài trời không lạnh rồi nên tui không thể để bên trong bà lạnh được.
 
-Thanh Trúc cười lên xinh muốn chít luôn nên hãy cười nhiều nhiều lên nhe, đừng để nổi buồn làm mất đi nụ cười đó.`,
-  chuKy: `Vui lên nhé!`
+Thanh Trúc cười lên xinh muốn chít luôn nên hãy cười nhiều nhiều lên, đừng để nổi buồn làm mất đi nụ cười đó.`,
+  chuKy: `Vui lên nheee!`
 };
