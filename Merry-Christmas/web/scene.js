@@ -449,13 +449,12 @@ class WinterScene {
   }
   update(dt) {
     const {c,w,h,fg}=this;
-    this.age+=dt;
+    this.age+=2*dt;
     if(!this.reduced)this.time+=dt;
     if(dt>.07&&this.age>.4&&!this.reduced)this.quality=max(.59,this.quality-.031);
     if(dt<.025&&dt>0)this.quality=min(1,this.quality+.0008);
     if(!this.dragging){
       this.angle+=this.speed*dt;this.pitch+=this.pitchV*dt;
-      this.pitch=max(-1.11,min(1.11,this.pitch));
       this.speed*=Math.exp(-dt*3.4);this.pitchV*=Math.exp(-dt*4.2);
       if(this.mix>.9&&!this.reduced&&this.idle>1.8)this.angle+=dt*.081;
       this.idle=(this.idle||0)+dt;
@@ -475,6 +474,29 @@ class WinterScene {
       c.restore();
     }
     this.fall(c,false);
+    if(k<.52){
+      c.save();
+      c.globalAlpha=(1-smooth(k/.52))*smooth(p*12);
+      c.translate(cx,this.base);
+      c.scale(s,s);
+      c.fillStyle='#16355188';
+      c.beginPath();c.ellipse(0,.035,.109,.014,0,0,TAU);c.fill();
+      const bark=c.createLinearGradient(-.033,0,.033,0);
+      ['#633728','#a65b32','#e2a062','#a05b36','#643524','#bd8557'].forEach((v,i)=>bark.addColorStop(i/5,v));
+      c.fillStyle=bark;
+      c.beginPath();c.moveTo(-.026,-.104);c.lineTo(.026,-.104);
+      c.quadraticCurveTo(.024,.021,.043,.035);
+      c.quadraticCurveTo(0,.046,-.043,.035);
+      c.quadraticCurveTo(-.024,.02,-.026,-.104);c.fill();
+      c.strokeStyle='#51281799';c.lineWidth=.0025;
+      for(let i=-2;i<=2;i++){
+        c.beginPath();c.moveTo(.009*i,-.081);
+        c.quadraticCurveTo(.008*i,.017,.015*i,.035);c.stroke();
+      }
+      c.fillStyle='#d4efff';
+      c.beginPath();c.ellipse(-.032,.036,.026,.006,0,0,TAU);c.ellipse(.03,.037,.023,.005,0,0,TAU);c.fill();
+      c.restore();
+    }
     if(k<.52){
       c.save();c.globalAlpha=(1-smooth(k/.52))*smooth(p*8);
       halo(c,cx,top+s*(.49+.42*(1-p)),s*.68,s*(.72-.43*(1-p)),'#6ddfe656');
