@@ -115,7 +115,10 @@
     const knot=panel(.147,.145,'translateY(-.41em) rotateY('+k*45+'deg)','radial-gradient(circle at 38% 28%,#fffdd8,#ffcd47 44%,#ba580e)');
     knot.style.borderRadius='50%';knot.style.backfaceVisibility='visible';
   }
+  let lastYaw=Infinity,lastPitch=Infinity;
   function turnGift(yaw,pitch){
+    if(abs(yaw-lastYaw)<.0006&&abs(pitch-lastPitch)<.0006)return;
+    lastYaw=yaw;lastPitch=pitch;
     parcel.style.transform='rotateX('+pitch+'rad) rotateY('+yaw+'rad)';
     sides.forEach(([body,lid],i)=>{
       const a=yaw+i*PI/2;
@@ -184,7 +187,13 @@
     layout.forEach(({el,x,y,z,scale,spin,tilt,yaw,bloom,start,face},i)=>{
       el.style.opacity=String(ease(start*3)*min(1,.94+.1*z));
       const fold=(1-min(1,bloom))*(i%2?-1:1);
-      place(el,cx+(x-cx)*bloom,cy+(y-cy)*bloom,z,max(.01,scale*bloom)*(face?1.12:1),spin+fold*82,yaw+fold*204,tilt);
+      const shown=max(.01,scale*bloom)*(face?1.12:1);
+      // Project the bounding sphere so a tilted photo stays inside the viewport.
+      const radius=width*shown*.798;
+      const pad=min(min(w,h)*.49,6+radius/Math.sqrt(max(.5,1-(radius/780)**2)));
+      const px=max(pad,min(w-pad,cx+(x-cx)*bloom));
+      const py=max(pad,min(h-pad,cy+(y-cy)*bloom));
+      place(el,px,py,z,shown,spin+fold*82,yaw+fold*204,tilt);
     });
     const env=ease((k-.34)/.52);
     mail.style.opacity=String(env);
@@ -281,7 +290,7 @@
   let snowAt=-Infinity;
   orbit.addEventListener('pointerdown',e=>{
     if(drag||!e.isPrimary||e.button!==0)return;
-    dragged=false;scene.dragging=true;scene.speed=0;scene.pitchV=0;
+    dragged=false;
     popped=false;
     const touch=e.pointerType!=='mouse',overButton=!!e.target.closest('button');
     const hit=scene.pickOrnament(e.clientX,e.clientY,touch,overButton);
@@ -292,7 +301,10 @@
   orbit.addEventListener('pointermove',e=>{
     if(!drag||drag.id!==e.pointerId)return;
     if(!dragged&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<(drag.touch?10:6))return;
-    dragged=true;orbit.classList.add('moving');
+    if(!dragged){
+      dragged=true;scene.dragging=true;scene.speed=0;scene.pitchV=0;
+      orbit.classList.add('moving');
+    }
     if(e.timeStamp-snowAt>=42){
       scatter(e.clientX,e.clientY,true);
       snowAt=e.timeStamp;
@@ -311,7 +323,7 @@
       const hit=drag.hit||scene.pickOrnament(e.clientX,e.clientY,drag.touch,drag.overButton);
       popped=scene.popOrnament(hit);
     }
-    if(e.timeStamp-drag.t>88||scene.reduced){scene.speed=0;scene.pitchV=0}
+    if(dragged&&(e.timeStamp-drag.t>88||scene.reduced)){scene.speed=0;scene.pitchV=0}
     drag=null;scene.dragging=false;orbit.classList.remove('moving');
   }
   for(const name of ['pointerup','pointercancel','lostpointercapture'])orbit.addEventListener(name,release);
@@ -373,11 +385,12 @@
     cancelAnimationFrame(resizeFrame);
     resizeFrame=requestAnimationFrame(()=>{scene.resize();scene.update(0)});
   }
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(ui);
   window.addEventListener('resize',fit);document.fonts.ready.then(fit);
   document.addEventListener('visibilitychange',()=>{last=performance.now()});
   function tick(now){
-    if(!document.hidden&&!letter.open&&!viewer.open){
-      const dt=min(.38,(now-last)/1000);
+    if(!document.hidden){
+      const dt=min(.10,(now-last)/1000);
       if(!scene.reduced||scene.dragging||scene.target!==scene.mix||now-last>150){
         scene.update(max(0,dt)); last=now;
       }
