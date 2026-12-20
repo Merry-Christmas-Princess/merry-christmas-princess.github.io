@@ -79,10 +79,57 @@
     [-.99,-.292, .08, 32,-53, .94],
     [ .42, .51, -.38,-23, 12, .92]
   ];
+  const parcel=mail.querySelector('.parcel');
+  const sides=[];
+  function panel(w,h,transform,paint,edge='none'){
+    const el=document.createElement('i');
+    el.style.cssText='position:absolute;display:block;left:50%;top:50%;width:'+w+'em;height:'+h+'em;transform:translate(-50%,-50%) '+transform+';background:'+paint+';box-shadow:'+edge+';backface-visibility:hidden';
+    parcel.append(el);
+    return el;
+  }
+  const silk='linear-gradient(90deg,#ba6513,#ffcc52 18%,#fff3b2 40%,#ffc03b 76%,#b1580b) center/20% 100% no-repeat';
+  const crossBand='linear-gradient(#bd6811,#ffe693 44%,#e89618) center/100% 18% no-repeat';
+  const velvet='radial-gradient(circle,#ffd897 8%,transparent 11%) 0 0/.16em .16em,linear-gradient(135deg,#ff4154,#d20c31 50%,#9a0021)';
+  const rim='inset 0 0 0 .009em #ffbb63';
+  for(let face=0;face<4;face++){
+    const rot='rotateY('+face*90+'deg) ';
+    const body=panel(.686,.58,rot+'translate3d(0,.10em,.34em)',silk+','+crossBand+',linear-gradient(#520017aa,transparent 19%),'+velvet,rim);
+    const lid=panel(.744,.148,rot+'translate3d(0,-.254em,.37em)',silk+',linear-gradient(#ff4855,#ad0024)',rim);
+    sides.push([body,lid]);
+  }
+  const cap=panel(.742,.742,'translateY(-.328em) rotateX(90deg)',silk+','+crossBand+','+velvet,rim);
+  panel(.742,.742,'translateY(-.18em) rotateX(-90deg)','#740e23',rim);
+  panel(.684,.684,'translateY(.389em) rotateX(-90deg)',silk+','+crossBand+',#ab0c28',rim);
+  // Four curved loops built from tangent strips of gold ribbon.
+  for(let k=0;k<4;k++){
+    const pt=a=>[.155*(1-Math.cos(a)), -.35-.083*(1-Math.cos(a))-.081*sin(a)];
+    for(let j=0;j<16;j++){
+      const [x,y]=pt(j*PI/8),[u,v]=pt((j+1)*PI/8);
+      const turn=Math.atan2(v-y,u-x);
+      const strip=panel(Math.hypot(u-x,v-y)+.008,.105,'rotateY('+(k*90+18)+'deg) translate3d('+(x+u)/2+'em,'+(y+v)/2+'em,0) rotateZ('+turn+'rad) rotateX(90deg)','linear-gradient(#ffb626,#fff2a7 45%,#f29c14 86%,#ffe07c)');
+      strip.style.backfaceVisibility='visible';
+      strip.style.filter='brightness('+(.84+.23*Math.cos(turn))+')';
+    }
+  }
+  for(let k=0;k<4;k++){
+    const knot=panel(.147,.145,'translateY(-.41em) rotateY('+k*45+'deg)','radial-gradient(circle at 38% 28%,#fffdd8,#ffcd47 44%,#ba580e)');
+    knot.style.borderRadius='50%';knot.style.backfaceVisibility='visible';
+  }
+  function turnGift(yaw,pitch){
+    parcel.style.transform='rotateX('+pitch+'rad) rotateY('+yaw+'rad)';
+    sides.forEach(([body,lid],i)=>{
+      const a=yaw+i*PI/2;
+      const light=.82+.27*cos(a)*cos(pitch)-.22*sin(a)+.1*cos(a)*sin(pitch);
+      body.style.filter=lid.style.filter='brightness('+light.toFixed(2)+')';
+    });
+    cap.style.filter='brightness('+(.97-.18*sin(pitch)).toFixed(2)+')';
+  }
   function computeLayout(){
     const {w,h}=scene;
-    const width=min(w*.195,h*.119,147), mailW=(1.3*2/3)*min(w*.187,h*.103,118);
+    const width=min(w*.195,h*.119,147), mailW=(1.3*4/9)*min(w*.187,h*.103,118);
     dimensions={width,mailW};
+    mail.style.width=mail.style.height=Math.max(44,mailW)+'px';
+    parcel.style.fontSize=mailW+'px';
     ui.style.setProperty('--card',width+'px');ui.style.setProperty('--mail',mailW+'px');
   }
   scene.onResize=computeLayout;computeLayout();
@@ -141,7 +188,8 @@
     });
     const env=ease((k-.34)/.52);
     mail.style.opacity=String(env);
-    place(mail,cx,cy-6+sin(t*1.56)*3,2,env*(1+.012*sin(t*1.55)),sin(t*.79)*3,cos(t*.87)*6+(1-env)*120,pitch*10);
+    turnGift(angle-.52+(1-env)*2.1,scene.pitch-.35);
+    place(mail,cx,cy-6+sin(t*1.56)*3,2,env*(1+.012*sin(t*1.55)),sin(t*.79)*3,0,0);
     orbit.inert=k<.56||!scene.target;
   }
   const treeSnow=document.createElement('div');
