@@ -232,7 +232,7 @@ function paintVisitors(c,scene){
     if(t>=6.85){scene.visitors.splice(i,1);continue}
     const {size,k,phase,direction}=b,color=visitorColors[k];
     const flight=q=>{
-      q=5*smooth(max(0,q-.14)/4.86);
+      q=5*smooth(max(0,q-.22)/4.78);
       const u=q/5,swirl=min(scene.w*.115,76),lift=min(scene.h*.27,186);
       const dx=direction*(u*min(scene.w*.23,260)+swirl*(sin(q*1.84+phase)-sin(phase))*.66+15*sin(4*q));
       const dy=(b.y<lift+44?1:-1)*lift*u+22*(cos(q*2.7+phase)-cos(phase))+7*sin(q*5);
@@ -356,10 +356,9 @@ class WinterScene {
     for(const p of this.cloud){p.cph=cos(p.ph);p.sph=sin(p.ph)}
     this.targets=[];this.pops=new Map();
     this.visitors=[];
-    document.getElementById('world').addEventListener('click',e=>{
-      if(!e.detail||this.target||this.mix>.01||e.target.closest('#sound,#home,#orbit'))return;
-      const rect=this.canvas.getBoundingClientRect();
-      const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    document.getElementById('world').addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||this.target||this.mix>.01||e.target.closest('#sound,#home,#orbit'))return;
+      const {x,y}=this.localPoint(e.clientX,e.clientY);
       const direction=x<this.w*.28?1:x>this.w*.72?-1:Math.random()<.5?-1:1;
       this.visitors.push({x,y,direction,start:performance.now(),phase:Math.random()*TAU,
         k:Math.floor(Math.random()*visitorWings.length),size:min(48,max(30,this.w*.057))*(.84+.22*Math.random())});
@@ -522,10 +521,13 @@ class WinterScene {
     }
     c.restore();
   }
+  localPoint(clientX,clientY){
+    const box=this.near.getBoundingClientRect();
+    return {x:(clientX-box.left)*this.w/max(1,box.width),y:(clientY-box.top)*this.h/max(1,box.height)};
+  }
   pickOrnament(clientX,clientY,touch,overButton){
     if(!this.target||this.mix<.56)return null;
-    const rect=this.canvas.getBoundingClientRect();
-    const x=(clientX-rect.left)*this.w/rect.width,y=(clientY-rect.top)*this.h/rect.height;
+    const {x,y}=this.localPoint(clientX,clientY);
     let best=null,bestGap=Infinity;
     // Priority follows actual layer and drawing order, then nearest edge for small misses.
     for(let i=this.targets.length-1;i>=0;i--){
@@ -542,10 +544,10 @@ class WinterScene {
     }
     return best;
   }
-  popOrnament(hit){
+  popOrnament(hit,clientX,clientY){
     if(!hit||!this.target||this.pops.has(hit.p))return false;
-    const item=this.targets.find(v=>v.p===hit.p)||hit;
-    this.pops.set(hit.p,{x:item.x,y:item.y,r:item.r,start:performance.now()});
+    const {x,y}=this.localPoint(clientX,clientY);
+    this.pops.set(hit.p,{x,y,r:hit.r,start:performance.now()});
     return true;
   }
   drawBursts(c){
