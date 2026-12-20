@@ -230,7 +230,7 @@ class WinterScene {
     this.age=0;this.time=0;this.mix=0;this.target=0;this.angle=.018;this.pitch=0;
     this.speed=0;this.pitchV=0;this.dragging=false;this.hot=false;
     this.quality=1;this.cam=camera(0,0);
-    this.cloud=makeField(12800);
+    this.cloud=makeField(12800);this.targets=[];this.pops=new Map();
     const rnd=randomFrom(623);
     this.flakes=Array.from({length:850},()=>({x:rnd(),y:rnd(),phase:rnd()*TAU,
       depth:pow(rnd(),3),v:rnd(),r:rnd()}));
@@ -356,7 +356,55 @@ class WinterScene {
     }
     c.restore();
   }
+  pickOrnament(x,y,touch){
+    if(!this.target||this.mix<.85)return null;
+    const rect=this.canvas.getBoundingClientRect();
+    let best=null,score=Infinity;
+    for(const item of this.targets){
+      const distance=Math.hypot(x-rect.left-item.x,y-rect.top-item.y);
+      const radius=item.r*(item.p.kind===3?1.26:1);
+      const gap=Math.max(0,distance-radius);
+      if(gap>(touch?14:5))continue;
+      const rank=gap*10+distance/(radius+1)-item.z/this.size*.1;
+      if(rank<score){best=item;score=rank}
+    }
+    return best;
+  }
+  popOrnament(hit){
+    if(!hit||!this.target||this.reduced)return;
+    const item=this.targets.find(v=>v.p===hit.p);
+    if(!item)return;
+    this.pops.set(item.p,{x:item.x,y:item.y,r:item.r,start:this.time});
+  }
+  drawBursts(c){
+    if(!this.target){this.pops.clear();return}
+    for(const [p,b] of this.pops){
+      const age=this.time-b.start;
+      if(age>=1.08){this.pops.delete(p);continue}
+      if(age>.72)continue;
+      const u=age/.72,travel=1-pow(1-u,3),red=p.kind===2;
+      const reach=min(115,max(48,b.r*5.7));
+      c.save();c.translate(b.x,b.y);
+      c.globalAlpha=.78*(1-u)*(1-u);
+      sprite(c,sun,0,0,reach*(.42+.45*u));
+      c.strokeStyle=red?'#ffbec6':'#fff2b3';c.lineWidth=1.6*(1-u);
+      c.beginPath();c.arc(0,0,travel*reach*.59,0,TAU);c.stroke();
+      for(let i=0;i<22;i++){
+        const a=i*2.4+p.ph,d=travel*reach*(.49+.54*sin(15.7+i*43.3)**2);
+        const x=cos(a)*d,y=sin(a)*d+u*u*26;
+        const r=(1-u)*max(2,min(5,b.r*.37))*(.75+.3*cos(i));
+        c.globalAlpha=(1-u*u)*.96;
+        sprite(c,i%4?gold:snow,x,y,r*3);
+        const color=i%4===0?'#fff9e4':red?(i%2?'#ff3555':'#ff9587'):(i%2?'#ffc128':'#ffed8a');
+        if(p.kind===3){
+          c.save();c.translate(x,y);c.rotate(a+u*6);c.fillStyle=color;c.fillRect(-r,-r,2*r,2*r);c.restore();
+        }else disk(c,x,y,r,color);
+      }
+      c.restore();
+    }
+  }
   field(c,grow,k){
+    this.targets.length=0;
     const {time:t,w,h,size:s,top,cx,cy,cam,spanX,spanY}=this;
     const count=~~((w*h<500000?8200:12800)*this.quality);
     const turn=t*.255,ct=cos(turn),st=sin(turn);
@@ -404,6 +452,12 @@ class WinterScene {
       }
       if(x<-38||x>w+38||y<-38||y>h+38||alpha<.035)continue;
       if(p.kind){
+        if(fog&&this.pops.has(p)){
+          const phase=smooth((t-this.pops.get(p).start-.68)/.4);
+          if(!phase)continue;
+          alpha*=phase;r*=phase;
+        }
+        if(k>.85&&alpha>.2&&!this.pops.has(p))this.targets.push({x,y,z,r,p});
         const item={x,y,z,r,alpha,p};(z<0?back:over).push(item);continue;
       }
       const flick=.6+.4*sin(t*(.94+p.key)+p.ph)**2;
@@ -573,7 +627,7 @@ class WinterScene {
     bloom.drawImage(this.canvas,0,0,bloom.canvas.width,bloom.canvas.height);
     c.save(); c.globalCompositeOperation='screen'; c.globalAlpha=.30-.135*k;
     c.drawImage(bloom.canvas,0,0,w,h); c.restore();
-    this.fall(fg,true);
+    this.fall(fg,true);this.drawBursts(fg);
     this.onFrame?.(k);
   }
   project(x,y,z){return project(this.cam,x,y,z,{})}
