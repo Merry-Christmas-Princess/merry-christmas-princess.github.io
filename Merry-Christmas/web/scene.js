@@ -1286,7 +1286,7 @@ class WinterScene {
           c.moveTo(x+dx*f,y+dy*f);c.lineTo(x+dx*(f+.32),y+dy*(f-.16));
           c.moveTo(x+dx*f,y+dy*f);c.lineTo(x+dx*(f+.07),y+dy*(f+.48));
         }c.stroke();
-      }
+
         if(i%5!==0){
           const gust=(t+3.1*p.key+v*1.4)%11;
           const fall=this.reduced?0:smooth((gust-7.1)/1.55);
@@ -1298,6 +1298,7 @@ class WinterScene {
             disk(c,x+dx*j*.4+fall*s*(.02+.016*j)+sin(t*5+j)*3,y+dy*j*.3+s*fall*fall*(.07+j*.032),1.52-j*.22,'#f3fcff');
           }
         }
+      }
       if(trail&&i%13===0){
         target.globalAlpha=bright*trail*.65;target.strokeStyle='#cfefec';target.lineWidth=min(1.4,a);
         target.beginPath();target.moveTo(x,y);
