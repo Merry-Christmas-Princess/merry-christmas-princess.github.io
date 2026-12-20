@@ -45,12 +45,29 @@
   <button type="button" id="openTree" aria-label="Mở quà dưới cây thông"></button>
   <div id="orbit" hidden>
     <div id="photos"></div>
-    <button type="button" id="envelope" aria-label="Mở thư">
-      <img src="./web/thu.svg" alt="" draggable="false">
-      <span>Mở thư</span>
+    <button type="button" id="envelope" aria-label="Mở hộp quà">
+      <svg viewBox="0 0 120 116" aria-hidden="true" style="display:block;width:100%;pointer-events:none;filter:drop-shadow(0 7px 5px #00152b80)">
+        <defs>
+          <linearGradient id="velvet"><stop stop-color="#8f0b2b"/><stop offset=".38" stop-color="#e63744"/><stop offset=".7" stop-color="#c41432"/><stop offset="1" stop-color="#740c27"/></linearGradient>
+          <linearGradient id="satin"><stop stop-color="#bb6b20"/><stop offset=".24" stop-color="#ffe18a"/><stop offset=".45" stop-color="#fff3bb"/><stop offset=".77" stop-color="#efad40"/><stop offset="1" stop-color="#b76019"/></linearGradient>
+          <pattern id="stars" width="19" height="19" patternUnits="userSpaceOnUse"><path fill="#ffdc94" d="M8 4l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/><circle cx="16" cy="16" r="1" fill="#fff0ac"/></pattern>
+        </defs>
+        <rect x="14" y="45" width="92" height="63" rx="5" fill="url(#velvet)" stroke="#f6a34e"/>
+        <rect x="16" y="53" width="88" height="52" fill="url(#stars)" opacity=".79"/>
+        <path d="M50 48h20v60H50z" fill="url(#satin)"/>
+        <path d="M14 49h92v11l-92-3Z" fill="#4f001c" opacity=".5"/>
+        <rect x="9" y="34" width="102" height="19" rx="4" fill="url(#velvet)" stroke="#ffcb79" stroke-width="1.6"/>
+        <path d="M49 34h22v19H49z" fill="url(#satin)"/>
+        <g fill="url(#satin)" stroke="#ffdf85" stroke-width="1.4">
+          <path d="M60 31C46-8 13 2 19 23Q22 36 60 34Q96 37 101 23C106 2 76-8 60 31Z"/>
+          <path fill="#89341b" d="M52 30Q20 29 26 17Q34 10 52 30M68 30Q100 29 94 17Q86 10 68 30"/>
+          <path d="M57 27Q35 32 26 55l13-5 3 11Q44 43 60 33Q79 44 82 60l4-12 12 4Q87 31 64 27Z"/>
+          <rect x="51" y="21" width="18" height="15" rx="6"/>
+        </g>
+      </svg><span hidden></span>
     </button>
   </div>
-  <div id="bottom">
+  <div id="bottom" style="visibility:hidden" aria-hidden="true">
     <button type="button" id="begin">Chạm vào cây thông</button>
     <div id="guide" hidden>Kéo để xoay · Chạm để mở</div>
   </div>
