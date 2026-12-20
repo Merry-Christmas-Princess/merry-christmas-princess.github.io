@@ -127,6 +127,34 @@ function cube(c,x,y,r,a,b) {
   face(X,Z,Y,u,u*v>0?'#c87f14':'#ffed78');
   face(X,Y,Z,C*v,C*S>0?'#e5a019':'#ffcd41');
 }
+// Bake distant light and out-of-focus flakes once, separate from moving ornaments.
+function winterLight(c,w,h,orbit){
+  const rand=randomFrom(orbit?107:204);
+  c.save();c.globalCompositeOperation='screen';
+  halo(c,.18*w,.36*h,.39*w,.51*h,orbit?'#156e982e':'#1e81bd23');
+  halo(c,.82*w,.44*h,.34*w,.45*h,orbit?'#7863bf32':'#486ec622');
+  halo(c,.52*w,.69*h,.33*w,.36*h,orbit?'#f6ab5016':'#fbc67912');
+  const span=min(w,h);
+  for(let i=0;i<56;i++){
+    const x=rand()*w,y=rand()*h;
+    if(abs(x-w*.5)<w*.18||y<h*.12)continue;
+    const r=span*(.003+.014*rand()**2);
+    c.globalAlpha=.045+.075*rand();
+    sprite(c,i%4?snow:gold,x,y,r*1.6);
+    c.beginPath();c.arc(x,y,r,0,TAU);
+    c.strokeStyle=i%4?'#a9effe':'#ffdfae';c.lineWidth=.65;c.stroke();
+  }
+  c.restore();
+}
+function orbitSky(w,h,cx,cy){
+  const c=surface(w*.5,h*.5);
+  c.scale(c.canvas.width/w,c.canvas.height/h);
+  c.fillStyle='#041020';c.fillRect(0,0,w,h);
+  halo(c,cx,cy,w*.61,h*.7,'#406d85dd');
+  halo(c,cx,cy,w*.52,h*.64,'#76a7a739');
+  winterLight(c,w,h,true);
+  return c.canvas;
+}
 function landscape(w,h,d,ground) {
   const c=surface(w*d,h*d),rnd=randomFrom(78); c.scale(d,d);
   c.fillStyle=gradient(c.createLinearGradient(0,0,0,h),['#02091b','#06162c','#092940','#0e3349','#020d20']);c.fillRect(0,0,w,h);
@@ -190,6 +218,7 @@ function landscape(w,h,d,ground) {
     disk(c,x,y,r,'#fff4b6');
   }
   c.globalAlpha=1;
+  winterLight(c,w,h,false);
   const v=c.createRadialGradient(w/2,h/2,min(w,h)*.36,w/2,h/2,Math.hypot(w,h)*.55);
   v.addColorStop(0,'#00051200');v.addColorStop(1,'#00051794');c.fillStyle=v;c.fillRect(0,0,w,h);
   return c.canvas;
@@ -351,8 +380,8 @@ class WinterScene {
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.age=0;this.time=0;this.mix=0;this.target=0;this.angle=.018;this.pitch=0;
     this.speed=0;this.pitchV=0;this.dragging=false;this.hot=false;
-    this.quality=.86;this.frameMean=1/60;this.adjustTime=0;this.cam=camera(0,0);
-    this.cloud=makeField(12800);
+    this.tier=1;this.headroom=0;this.pressure=0;this.quality=.88;this.frameMean=1/60;this.adjustTime=0;this.cam=camera(0,0);
+    this.cloud=makeField(15200);
     for(const p of this.cloud){p.cph=cos(p.ph);p.sph=sin(p.ph)}
     this.targets=[];this.pops=new Map();
     this.visitors=[];
@@ -372,7 +401,8 @@ class WinterScene {
   resize(){
     const w=this.w=this.canvas.clientWidth,h=this.h=this.canvas.clientHeight;
     if(!w||!h)return;
-    const d=this.dpr=min(devicePixelRatio||1,1.55,max(1,sqrt(1640000/(w*h))));
+    const cap=[1350000,2450000,4050000][this.tier];
+    const d=this.dpr=max(.78,min(sqrt(cap/(w*h)),[1.22,1.8,2.45][this.tier],max(this.tier===2?1.3:1,devicePixelRatio||1)));
     for(const canvas of [this.canvas,this.near]){
       if(canvas.width!==Math.ceil(w*d))canvas.width=Math.ceil(w*d);
       if(canvas.height!==Math.ceil(h*d))canvas.height=Math.ceil(h*d);
@@ -391,7 +421,9 @@ class WinterScene {
     }
     this.center=(this.base+this.top)*.5;
     this.spanX=min(w*.48,h*.83);this.spanY=min(h*.491,w*.88);
-    this.bloom=surface(w/9,h/9);
+    this.orbitSky=orbitSky(w,h,this.cx,this.cy);
+    const divisor=[12,9,7][this.tier];
+    this.bloom=surface(w/divisor,h/divisor);
     this.count=~~min(this.flakes.length,183+w*h/2020);
     const btn=document.getElementById('openTree');
     Object.assign(btn.style,{top:(this.top-.026*this.size)+'px',height:(this.size*1.06)+'px',width:(.84*this.size)+'px'});
@@ -588,7 +620,7 @@ class WinterScene {
   field(c,grow,k){
     this.targets.length=0;
     const {time:t,w,h,size:s,top,cx,cy,cam,spanX,spanY}=this;
-    const count=~~((w*h<500000?8200:12800)*this.quality);
+    const count=~~((w*h<500000?9600:15200)*this.quality);
     const sx=sin(t*.57),cxp=cos(t*.57),sy=sin(t*.47),cyp=cos(t*.47);
     const bob=sin(t*.65),sway=cos(t*.65);
     const turn=t*.255,ct=cos(turn),st=sin(turn);
@@ -651,7 +683,7 @@ class WinterScene {
       target.globalAlpha=bright;
       target.fillStyle=(fog?dust:palette)[i%8];
       target.fillRect(x,y,a,a);
-      if(i%7===0||(!fog&&i%6===0)){
+      if(i%7===0||(!fog&&this.quality>.55&&i%6===0)){
         // Hạt sáng gồm lõi nhỏ và quầng mờ bao quanh.
         const spr=(i%4===0||fog&&p.key<.43)?gold:mint;
         target.globalAlpha=bright*.78;
@@ -669,6 +701,13 @@ class WinterScene {
         if(k>=.56&&alpha>.035&&!this.pops.has(p))this.targets.push({x,y,z,r:r*scale,p,front:dst===fg});
         if(p.kind===3)cube(dst,x,y,r*scale,p.ph+t*.31+this.angle,t*.25+2*p.ph+this.pitch);
         else sprite(dst,balls[p.kind-1],x,y,r*scale);
+        if(r>4&&p.kind!==3){
+          const gleam=pow(.5+.5*cos(t*1.85+p.ph),7);
+          if(gleam>.12){
+            dst.save();dst.globalAlpha*=gleam*.79;
+            sprite(dst,p.kind===2?white:sun,x-.31*r,y-.42*r,r*1.24);dst.restore();
+          }
+        }
         if(p.kind!==2&&p.b>.62){dst.globalAlpha*=.64;sprite(dst,gold,x-r*.22,y-r*.45,r*2.04)}
       }
       c.globalAlpha=fg.globalAlpha=1;
@@ -683,7 +722,12 @@ class WinterScene {
     }
     paint(over);
     for(const [x,y,r,b,q] of glare){
-      c.globalAlpha=b*.66;sprite(c,q<.56?gold:mint,x,y,10*r);
+      const sparkle=pow(max(0,sin(t*1.64+q*184)),10);
+      c.globalAlpha=b*.62;sprite(c,q<.56?gold:mint,x,y,10*r);
+      if(sparkle>.08){
+        c.globalAlpha=b*sparkle*.88;
+        sprite(c,q<.56?sun:white,x,y,min(23,6+8*r));
+      }
     }
     c.globalAlpha=1;
   }
@@ -691,13 +735,26 @@ class WinterScene {
     const {c,w,h,fg}=this;
     this.age+=dt;
     if(!this.reduced)this.time+=dt;
-    if(dt>0&&dt<.15&&!this.reduced){
-      this.frameMean+=.09*(dt-this.frameMean);
+    // Reduce optional detail first. Require several stable samples before changing backing resolution.
+    if(dt>0&&!this.reduced){
+      this.frameMean+=.085*(min(dt,.1)-this.frameMean);
       this.adjustTime+=dt;
-      if(this.adjustTime>.32){
+      if(this.adjustTime>.45){
         this.adjustTime=0;
-        if(this.frameMean>.024)this.quality=max(.38,this.quality-.055);
-        else if(this.frameMean<.018)this.quality=min(1,this.quality+.015);
+        const slow=this.frameMean>.023,fast=this.frameMean<.0188;
+        if(slow)this.quality=max(.36,this.quality-.064);
+        else if(fast)this.quality=min(1,this.quality+.034);
+        this.pressure=slow&&this.quality<.61?this.pressure+1:0;
+        this.headroom=fast&&this.quality>.78?this.headroom+1:0;
+        if(!this.dragging&&this.age>3.4&&(this.mix===0||this.mix===1)){
+          const next=this.pressure>=3?max(0,this.tier-1):this.headroom>=8?min(2,this.tier+1):this.tier;
+          if(next!==this.tier){
+            this.tier=next;
+            this.pressure=this.headroom=0;
+            this.frameMean=1/55;
+            this.resize();
+          }
+        }
       }
     }
     if(!this.dragging){
@@ -713,11 +770,10 @@ class WinterScene {
     const k=this.mix;
     const progress=this.reduced||k?1:clip((this.age-.46)/2.74);
     const p=.43*progress+.57*smooth(progress);
-    fg.clearRect(0,0,w,h);c.drawImage(this.bg,0,0,w,h);
+    fg.clearRect(0,0,w,h);if(k<.74)c.drawImage(this.bg,0,0,w,h);
     const {size:s,cx,cy,top}=this;
     if(k>0){
-      c.save();c.globalAlpha=smooth(k/.74);c.fillStyle='#06111c';c.fillRect(0,0,w,h);
-      halo(c,this.cx,this.cy,w*.61,h*.7,'#477b8ce3');
+      c.save();c.globalAlpha=smooth(k/.74);c.drawImage(this.orbitSky,0,0,w,h);
       c.restore();
     }
     moonFlight(c,this);
@@ -803,10 +859,11 @@ class WinterScene {
       c.save();c.globalAlpha=(1-smooth(k/.52))*smooth(p*8);
       halo(c,cx,top+s*(.49+.42*(1-p)),s*.68,s*(.72-.43*(1-p)),'#6ddfe656');
       halo(c,cx,top+s*.947,s*.47,s*.077,'#78fabe43');
+      halo(c,cx,top+s*1.022,s*.36,s*.049,'#ffc25e3a');
       this.spiral(c,p,false,true);this.spiral(c,p,false,false);c.restore();
     }
-    if(k>0){
-      c.save();c.globalAlpha=smooth(k*1.5);halo(c,cx,cy,w*.52,h*.64,'#76a7a744');
+    if(k>0&&k<1){
+      c.save();
       c.globalAlpha=sin(k*PI)*.5;halo(c,cx,cy,w*.65,h*.76,'#fff4b9ac');c.restore();
     }
     if(p>0||k>0)this.field(c,p,k);
@@ -818,7 +875,7 @@ class WinterScene {
     // Hòa lớp sáng thu nhỏ để tạo quầng nở mềm xung quanh điểm sáng.
     const bloom=this.bloom;
     bloom.drawImage(this.canvas,0,0,bloom.canvas.width,bloom.canvas.height);
-    c.save(); c.globalCompositeOperation='screen'; c.globalAlpha=.30-.135*k;
+    c.save(); c.globalCompositeOperation='screen'; c.globalAlpha=.235-.112*k;
     c.drawImage(bloom.canvas,0,0,w,h); c.restore();
     this.fall(fg,true);this.drawBursts(fg);paintVisitors(fg,this);
     this.onFrame?.(k);
