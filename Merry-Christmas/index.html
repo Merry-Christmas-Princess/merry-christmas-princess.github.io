@@ -8,11 +8,12 @@
   <title>Merry Christmas</title>
   <link rel="icon" href="./web/sao.svg">
   <link rel="preload" as="font" href="./web/fonts/CormorantGaramond_400Regular.woff" type="font/woff" crossorigin>
+  <link rel="preload" as="fetch" href="./danh-sach.txt" crossorigin="anonymous">
   <link rel="stylesheet" href="./web/style.css">
   <script defer src="./loi-nhan.js"></script>
   <script defer src="./web/media.js"></script>
-  <script defer src="./web/scene.js?v=drift106"></script>
-  <script defer src="./web/app.js?v=drift106"></script>
+  <script defer src="./web/scene.js?v=snow107"></script>
+  <script defer src="./web/app.js?v=snow107"></script>
 <style>
 #paper{background:linear-gradient(115deg,#fffcf5,#fffefb 53%,#faf2e5);padding:13px;border-radius:3px;box-shadow:0 20px 62px #0009,0 0 36px #ffdaa026}
 #paper .inner{padding:clamp(20px,4.4vmin,40px);border:1px solid #c9aa77;box-shadow:inset 0 0 0 4px #fffaf1,inset 0 0 0 5px #dcc7a75e}
@@ -68,7 +69,7 @@
     <button type="button" id="begin">Chạm vào cây thông</button>
     <div id="guide" hidden>Kéo để xoay · Chạm để mở</div>
   </div>
-  <audio id="music" loop preload="auto" playsinline></audio>
+  <audio id="music" loop preload="metadata" playsinline></audio>
   <div id="notice" role="status" hidden></div>
 </main>
 <dialog id="viewer" aria-label="Xem ảnh">
