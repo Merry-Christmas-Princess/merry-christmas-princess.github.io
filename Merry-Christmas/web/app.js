@@ -189,8 +189,8 @@
   let drag=null,dragged=false;
   // Keep the snow in the active layer, including a newly opened photo or letter.
   const flakes=new Set();
-  function scatter(x,y,trail=false){
-    if(scene.reduced||!scene.target||scene.mix<.55)return;
+  function scatter(x,y,trail=false,treeTap=false){
+    if(scene.reduced||(!treeTap&&(!scene.target||scene.mix<.55)))return;
     const layer=viewer.open?viewer:letter.open?letter:ui;
     const n=trail?2:12, phase=Math.random()*2*PI;
     const radius=min(1,max(.68,scene.w/650));
@@ -220,6 +220,10 @@
       anim.onfinish=anim.oncancel=()=>{flake.remove();flakes.delete(flake)};
     }
   }
+  ui.addEventListener('click',e=>{
+    if(scene.target||scene.mix>.01||!e.detail||musicButton.contains(e.target)||$('home').contains(e.target))return;
+    scatter(e.clientX,e.clientY,false,true);
+  },true);
   orbit.addEventListener('click',e=>{
     if(!dragged&&e.detail)scatter(e.clientX,e.clientY);
   });
