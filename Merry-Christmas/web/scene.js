@@ -183,7 +183,7 @@ function orbitSky(w,h,cx,cy){
   return c.canvas;
 }
 function landscape(w,h,d,ground) {
-  const c=surface(w*d,h*d),rnd=randomFrom(78); c.scale(d,d);
+  const c=surface(w*d,h*d),rnd=randomFrom(78); c.scale(c.canvas.width/w,c.canvas.height/h);
   c.fillStyle=gradient(c.createLinearGradient(0,0,0,h),['#02091b','#06162c','#092940','#0e3349','#020d20']);c.fillRect(0,0,w,h);
   halo(c,.5*w,h*.5,min(w*.73,h*.8),h*.72,'#12697650');
   halo(c,.51*w,h*.37,min(w*.68,h*.52),h*.52,'#8fe8fa23');
@@ -220,6 +220,37 @@ function landscape(w,h,d,ground) {
     }
   }
   halo(c,.5*w,ground-.025*h,w*.68,h*.165,'#86cbe851');
+  // Moonlit ridges and individual fir boughs, baked only when viewport size changes.
+  const fir=randomFrom(2026);
+  for(const side of [-1,1]){
+    for(let i=0;i<18;i++){
+      const edge=(i+fir()*.8)/18;
+      const x=side<0?edge*w*.235:w-edge*w*.235;
+      const y=ground-h*.013;
+      const height=h*(.064+.15*(1-edge))*(.58+.48*fir());
+      c.save();c.translate(x,y);
+      c.fillStyle='#061730';c.fillRect(-height*.011,-height,height*.022,height);
+      for(let row=0;row<13;row++){
+        const start=-height+row*height*.066;
+        const width=height*(.023+.0105*row);
+        for(const facing of [-1,1]){
+          const reach=facing*width*(.87+.22*fir());
+          c.beginPath();c.moveTo(0,start);
+          c.quadraticCurveTo(reach*.5,start+height*.084,reach,start+height*.112);
+          c.lineTo(reach*.65,start+height*.106);c.lineTo(reach*.79,start+height*.127);
+          c.lineTo(0,start+height*.097);c.closePath();
+          c.fillStyle=row%2?'#071a33':'#071931';c.fill();
+          if(facing===-side&&fir()>.29){
+            c.strokeStyle='rgba(153,211,243,'+(.19+.27*fir())+')';
+            c.lineWidth=max(.48,height*.005);
+            c.beginPath();c.moveTo(reach*.12,start+height*.019);
+            c.quadraticCurveTo(reach*.52,start+height*.086,reach*.96,start+height*.108);c.stroke();
+          }
+        }
+      }
+      c.restore();
+    }
+  }
   for(let i=0;i<3;i++){
     c.beginPath();c.moveTo(0,h);
     for(let x=0;x<=w+4;x+=4){
@@ -352,12 +383,14 @@ const antlers=new Path2D('M9 -12 Q7 -18 1 -18 L-2 -22 M4 -17 L3 -22 M7 -16 L8 -2
 const runners=new Path2D('M-29 7 Q-23 10 -15 9 L20 9 Q32 8 30 4 M-13 4 L-11 9 M12 4 L14 9');
 function moonFlight(c,scene){
   const {w,h,time:t,mix:k}=scene;
-  if(k>=.65)return;
-  const compact=w/h<1.05,unit=min(w*(compact?.00137:.00083),h*.00127,1.45);
-  const mx=w-(compact?.167:.179)*w;
-  const my=compact?min(.30*h,max(scene.top+.045*scene.size,104+35*unit)):max(.19*h,66+37*unit);
-  c.save();c.translate(mx,my);c.scale(unit,unit);
-  c.globalAlpha=(1-smooth(k/.65))*.79;
+  if(k>=.65){
+    if(!scene.sleigh.hidden)scene.sleigh.hidden=true;
+    return;
+  }
+  if(scene.sleigh.hidden)scene.sleigh.hidden=false;
+  c.clearRect(0,0,280,220);
+  c.save();c.translate(156,110);
+  c.globalAlpha=(1-smooth(k/.65))*.91;
   halo(c,0,0,106,106,'#86c9ff5e');
   halo(c,0,0,61,61,'#d8f5ff73');
   const moon=c.createRadialGradient(-12,-13,2,0,0,36);
@@ -373,10 +406,21 @@ function moonFlight(c,scene){
     c.save();c.globalAlpha*=1-q;
     sprite(c,i%4?snow:gold,-75-q*42,16+q*9+sin(i*34)*5,2+i%4);c.restore();
   }
-  c.save();c.translate(-57,6+sin(t*1.3));c.scale(.76,.76);
+  c.save();c.translate(-57,6+sin(t*1.3));c.scale(.89,.89);
   c.strokeStyle='#b6e8ff8a';c.lineWidth=1.6;c.stroke(sledBody);
-  c.fillStyle=ink;c.fill(sledBody);c.fill(santaCoat);
-  disk(c,1,-23,5.3,ink);c.fill(capPath);disk(c,-13,-28,1.9,'#fff8d8');
+  c.fillStyle=ink;c.fill(sledBody);
+  c.fillStyle='#9b273c';c.fill(santaCoat);
+  c.strokeStyle='#ffd99b';c.lineWidth=1.15;
+  c.beginPath();c.moveTo(-22,-5);c.quadraticCurveTo(13,8,25,-8);c.stroke();
+  c.strokeStyle='#e3f5ff';c.lineWidth=1.45;
+  c.beginPath();c.moveTo(-9,-14);c.lineTo(-8,-19);c.lineTo(-4,-21);c.stroke();
+  c.fillStyle='#ffc09a';
+  disk(c,1,-23,5.3,'#f6b783');
+  c.fillStyle='#cc2636';c.fill(capPath);
+  c.strokeStyle='#ffedd3';c.lineWidth=2.1;c.beginPath();c.moveTo(-5,-25);c.lineTo(5,-26);c.stroke();
+  c.fillStyle='#fff7e4';c.beginPath();c.moveTo(-3,-22);c.quadraticCurveTo(3,-19,7,-23);c.quadraticCurveTo(10,-18,5,-13);c.quadraticCurveTo(-2,-15,-3,-22);c.fill();
+  disk(c,4,-23.5,.85,ink);
+  c.fillStyle=ink;disk(c,-13,-28,1.9,'#fff8d8');
   c.strokeStyle='#e1f3fb';c.lineWidth=1.35;c.stroke(runners);
   c.strokeStyle=ink;c.lineWidth=1;c.stroke(runners);
   c.beginPath();c.moveTo(6,-20);c.lineTo(14,-10);c.stroke();
@@ -385,12 +429,16 @@ function moonFlight(c,scene){
   for(let i=0;i<4;i++){
     const phase=t*3.1-i*.82;
     const x=-25+i*29,y=3-i*2.2+sin(phase)*2;
-    c.strokeStyle='#7097ae';c.lineWidth=.82;
+    c.strokeStyle='#96b8c8';c.lineWidth=.98;
     c.beginPath();c.moveTo(prevX,prevY);c.quadraticCurveTo(x-15,y+5,x+5,y-2);c.stroke();
     prevX=x+6;prevY=y-3;
-    c.save();c.translate(x,y);c.scale(.78,.78);c.rotate(.07*cos(phase));
-    c.fillStyle=ink;c.strokeStyle='#add8ef96';c.lineWidth=1.4;
-    c.stroke(deerPath);c.fill(deerPath);c.strokeStyle=ink;c.lineWidth=1.25;c.stroke(antlers);
+    c.save();c.translate(x,y);c.scale(.85,.85);c.rotate(.07*cos(phase));
+    c.fillStyle=ink;c.strokeStyle='#bce4f4bc';c.lineWidth=1.6;
+    c.stroke(deerPath);c.fill(deerPath);
+    c.strokeStyle='#a3d8f4a0';c.lineWidth=2.15;c.stroke(antlers);
+    c.strokeStyle=ink;c.lineWidth=1.22;c.stroke(antlers);
+    c.strokeStyle='#eaba64';c.lineWidth=1.24;c.beginPath();c.moveTo(5,-6);c.lineTo(9,-4);c.stroke();
+    disk(c,9,-3,1,'#ffe591');
     for(const side of [-1,1])for(const leg of [-1,1]){
       const hip=leg===1?5:-8,reach=leg*(6+side*4*cos(phase));
       c.beginPath();c.moveTo(hip,1);c.lineTo(hip+reach*.54,5+side*2*sin(phase));
@@ -403,7 +451,7 @@ function moonFlight(c,scene){
 }
 class WinterScene {
   constructor(canvas) {
-    this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});
+    this.canvas=canvas;this.c=canvas.getContext('2d');
     this.near=document.getElementById('near');this.fg=this.near.getContext('2d');
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.age=0;this.time=0;this.mix=0;this.target=0;this.angle=.018;this.pitch=0;
@@ -444,8 +492,31 @@ class WinterScene {
     this.size=min(w*1.16,max(h*.31,this.base-upper-h*.036));
     this.top=this.base-this.size;
     const ground=this.base-.043*this.size;
-    if(!this.bg||this.bg.width!==this.canvas.width||this.bg.height!==this.canvas.height||this.ground!==ground){
-      this.ground=ground;this.bg=landscape(w,h,d,ground);
+    // The fixed scenery keeps its own resolution even when particles scale down.
+    const detail=min(2.2,max(1.25,devicePixelRatio||1),sqrt(3450000/(w*h)));
+    const key=[w,h,detail,ground].join('/');
+    if(this.landscapeKey!==key){
+      this.landscapeKey=key;this.ground=ground;
+      const bg=landscape(w,h,detail,ground);
+      bg.setAttribute('aria-hidden','true');
+      bg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+      if(this.bg)this.bg.replaceWith(bg);else this.canvas.before(bg);
+      this.bg=bg;
+      if(!this.sleigh){
+        this.sleigh=document.createElement('canvas');
+        this.sleigh.setAttribute('aria-hidden','true');
+        this.canvas.before(this.sleigh);
+      }
+      const compact=w/h<1.05;
+      const u=min(w*(compact?.00143:.00094),h*.00146,1.6);
+      const mx=w*.815;
+      const my=compact?min(.30*h,max(this.top+.045*this.size,104+35*u)):max(.19*h,66+37*u);
+      const tile=this.sleigh;
+      tile.style.cssText='position:absolute;pointer-events:none;left:'+(mx-156*u)+'px;top:'+(my-110*u)+'px;width:'+280*u+'px;height:'+220*u+'px';
+      const ratio=min(2.5,max(1.65,devicePixelRatio||1));
+      tile.width=Math.ceil(280*u*ratio);tile.height=Math.ceil(220*u*ratio);
+      this.moonCtx=tile.getContext('2d');
+      this.moonCtx.setTransform(tile.width/280,0,0,tile.height/220,0,0);
     }
     this.center=(this.base+this.top)*.5;
     this.spanX=min(w*.48,h*.83);this.spanY=min(h*.491,w*.88);
@@ -800,13 +871,13 @@ class WinterScene {
     const k=this.mix;
     const progress=this.reduced||k?1:clip((this.age-.46)/2.74);
     const p=.43*progress+.57*smooth(progress);
-    fg.clearRect(0,0,w,h);if(k<.74)c.drawImage(this.bg,0,0,w,h);
+    fg.clearRect(0,0,w,h);c.clearRect(0,0,w,h);
     const {size:s,cx,cy,top}=this;
     if(k>0){
       c.save();c.globalAlpha=smooth(k/.74);c.drawImage(this.orbitSky,0,0,w,h);
       c.restore();
     }
-    moonFlight(c,this);
+    moonFlight(this.moonCtx,this);
     this.fall(c,false);
     if(k<.52){
       c.save();
@@ -904,6 +975,7 @@ class WinterScene {
     }
     // Hòa lớp sáng thu nhỏ để tạo quầng nở mềm xung quanh điểm sáng.
     const bloom=this.bloom;
+    bloom.clearRect(0,0,bloom.canvas.width,bloom.canvas.height);
     bloom.drawImage(this.canvas,0,0,bloom.canvas.width,bloom.canvas.height);
     c.save(); c.globalCompositeOperation='screen'; c.globalAlpha=.193-.085*k;
     c.drawImage(bloom.canvas,0,0,w,h); c.restore();
