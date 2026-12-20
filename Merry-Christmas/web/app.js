@@ -81,7 +81,7 @@
   ];
   function computeLayout(){
     const {w,h}=scene;
-    const width=min(w*.195,h*.119,147), mailW=2*min(w*.187,h*.103,118);
+    const width=min(w*.195,h*.119,147), mailW=1.3*min(w*.187,h*.103,118);
     dimensions={width,mailW};
     ui.style.setProperty('--card',width+'px');ui.style.setProperty('--mail',mailW+'px');
   }
