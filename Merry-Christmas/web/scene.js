@@ -207,7 +207,9 @@ function driftFoot(c){
 function snowGuest(c,x,y,sz,scene){
   const t=(performance.now()-(scene.waveAt||-99999))*.001;
   const jump=smooth(t/.12)*(1-smooth((t-1.42)/.43));
-  const glance=smooth((t-1.54)/.19)*(1-smooth((t-2.03)/.25));
+  const rest=t>2.5&&!scene.reduced, cycle=scene.time%14;
+  const brush=rest?smooth((cycle-8)/.55)*(1-smooth((cycle-9.22)/.64)):0;
+  const glance=rest?sin(scene.time*1.9)*pow(max(0,sin(scene.time*.88)),4):smooth((t-1.54)/.19)*(1-smooth((t-2.03)/.25));
   const recoil=smooth(t/.16)*(1-smooth((t-.25)/.26));
   const beat=(u,d)=>Math.max(0,1-Math.abs(t-u)/d);
   const mouth=max(beat(.17,.17),beat(.71,.17),beat(1.07,.13),beat(1.42,.21));
@@ -243,7 +245,12 @@ function snowGuest(c,x,y,sz,scene){
     line('M31 0L36 -4L38 -9M33 0L39 1L43 -1M32 1L36 5L37 9M28 0L30 -6','#48372f',1.8);
     c.restore();
   }
-  twig(-1,1.07-1.92*jump+.14*recoil);twig(1,1.34-2.18*jump-.19*recoil);
+  twig(-1,1.07-1.92*jump+.14*recoil);
+  twig(1,1.34-2.18*jump-.19*recoil+brush*(1.22+.23*sin(cycle*14)));
+  if(brush)for(let j=0;j<10;j++){
+    const u=clip((cycle-8.49-.045*j)/.83);
+    if(u>0&&u<1)disk(c,7+u*(12+2*j),-33+u*u*36-7*sin(u*PI+j*.27),1.5*(1-u),'#e4f7ff');
+  }
   c.translate(0,-57);c.rotate(.12*jump-.17*glance+.023*sin(scene.time*1.6));
   line('M5 -57Q9 -79 -2 -88M5 -60Q11 -83 23 -78M4 -58Q-1 -79 -13 -73','#382e2d',1.7);
   snow('M-13 -3C-18 -11 -28 -27 -24 -38Q-18 -47 -15 -55Q-9 -66 3 -65Q21 -66 20 -42Q28 -38 27 -29Q25 -16 13 -6Q2 5 -13 -3Z',-29,-68,59,74);
@@ -256,7 +263,7 @@ function snowGuest(c,x,y,sz,scene){
   for(const dx of [-3,10]){
     c.save();c.translate(dx,-44);
     c.translate(0,-2*jump);line('M-6 -9Q0 -13 6 -10','#463933',2.15);c.translate(0,2*jump);
-    const blink=1-.91*pow(max(0,cos(scene.time*1.13)),340)*(1-jump);
+    const blink=1-.92*pow(max(0,cos(scene.time*1.37+.87*sin(scene.time*.85))),235)*(1-jump);
     c.scale(.94,blink*(1+.12*jump));
     fill('M-6 1C-7 -9 6 -11 6 0C7 9 -6 9 -6 1Z','#dbe6e7');
     line('M-6 0Q-2 -12 6 -3','#536678',1.12);
@@ -517,6 +524,15 @@ function landscape(w,h,d,ground) {
   }
   c.globalAlpha=1;
   winterLight(c,w,h,false);
+  c.save();
+  halo(c,w*.79,ground+h*.05,w*.21,h*.058,'#c6eaff42');
+  for(let j=0;j<44;j++){
+    const x=rnd()*w,y=ground+(h-ground)*rnd(),r=(.012+rnd()*.076)*w;
+    c.beginPath();c.moveTo(x-r,y);c.quadraticCurveTo(x,y-r*.09,x+r,y);
+    c.quadraticCurveTo(x,y-r*.037,x-r,y);
+    c.fillStyle=j%3?'#daefff22':'#1d49702a';c.fill();
+  }
+  c.restore();
   const v=c.createRadialGradient(w/2,h/2,min(w,h)*.36,w/2,h/2,Math.hypot(w,h)*.55);
   v.addColorStop(0,'#00051200');v.addColorStop(1,'#00051794');c.fillStyle=v;c.fillRect(0,0,w,h);
   snowFriends(c,w,h,ground);
@@ -680,10 +696,11 @@ function moonFlight(c,scene){
   }
   const ink='#09182f';
   c.lineCap='round';c.lineJoin='round';
-  for(let i=0;i<19;i++){
-    const q=(t*.31+i/19)%1;
+  for(let i=0;i<31;i++){
+    const q=(t*.38+i/31)%1;
     c.save();c.globalAlpha*=1-q;
-    sprite(c,i%4?snow:gold,-75-q*42,16+q*9+sin(i*34)*5,2+i%4);c.restore();
+    sprite(c,i%4?snow:gold,-75-q*59,13+q*8+sin(i*34+q*3)*(3+q*6),2+i%4);
+    if(i%3===0)disk(c,-75-q*59,14+q*7+sin(i+q*6)*5,.74,'#fff1b3');c.restore();
   }
   c.save();c.translate(-57,6+1.4*sin(t*1.6));c.rotate(.032*cos(t*1.6));c.scale(.89,.89);
   const depthOffset=2.8+.7*sin(t*.59);
@@ -725,7 +742,7 @@ function moonFlight(c,scene){
   c.restore();
   let prevX=-47,prevY=-2+1.4*sin(t*1.6);
   for(let i=0;i<4;i++){
-    const phase=t*3.65-i*.73;
+    const phase=t*4.46-i*.67+.19*sin(t*1.9+i);
     const x=-25+i*29,y=3-i*2.2+sin(phase)*1.65;
     c.strokeStyle='#b49b73';c.lineWidth=.79;
     c.beginPath();c.moveTo(prevX,prevY);c.quadraticCurveTo(x-15,y+5,x+5,y-2);c.stroke();
@@ -743,9 +760,9 @@ function moonFlight(c,scene){
     c.strokeStyle='#b69764';c.lineWidth=1.24;c.beginPath();c.moveTo(5,-6);c.lineTo(9,-4);c.stroke();
     disk(c,9,-3,1,'#ffe591');
     for(const side of [-1,1])for(const leg of [-1,1]){
-      const hip=leg===1?5:-8,p=phase+side*.68+(leg<0?1.65:0);
+      const hip=leg===1?5:-8,p=phase+side*1.33+(leg<0?2.52:0);
       const knee=hip+leg*(2+2.7*cos(p)),ky=5+1.2*sin(p);
-      const hoof=knee+leg*(2.8+2.9*cos(p-.7)),hy=8+2*sin(p-.7);
+      const hoof=knee+leg*(2.4+3.6*cos(p-.64)),hy=9+1.35*sin(p-.7)-3*max(0,cos(p+.53));
       c.strokeStyle=side<0?'#323141':'#72574c';c.lineWidth=1.8;
       c.beginPath();c.moveTo(hip,1);c.lineTo(knee,ky);c.lineTo(hoof,hy);c.stroke();
       disk(c,hoof,hy,1.03,'#462230');
@@ -918,7 +935,7 @@ class WinterScene {
   resize(){
     const w=this.w=this.canvas.clientWidth,h=this.h=this.canvas.clientHeight;
     if(!w||!h)return;
-    const cap=[1150000,1840000,2850000][this.tier];
+    const cap=min(w<700?1620000:2850000,[1150000,1840000,2850000][this.tier]);
     const d=this.dpr=max(.78,min(sqrt(cap/(w*h)),[1.15,1.55,2.05][this.tier],max(this.tier===2?1.2:1,devicePixelRatio||1)));
     for(const canvas of [this.canvas,this.near]){
       if(canvas.width!==Math.ceil(w*d))canvas.width=Math.ceil(w*d);
@@ -962,7 +979,7 @@ class WinterScene {
     }
     this.center=(this.base+this.top)*.5;
     this.spanX=min(w*.48,h*.83);this.spanY=min(h*.491,w*.88);
-    this.orbitSky=orbitSky(w,h,this.cx,this.cy);
+    if(this.skyKey!==key){this.skyKey=key;this.orbitSky=orbitSky(w,h,this.cx,this.cy)}
     const divisor=[12,9,7][this.tier];
     this.bloom=surface(w/divisor,h/divisor);
     this.count=~~min(this.flakes.length,183+w*h/2020);
@@ -1150,7 +1167,12 @@ class WinterScene {
         const y=sin(a)*rad*.92+u*u*(119+85*cos(j*7)**2)+u*30;
         c.save();c.translate(x,y);c.rotate(a+u*2.5);
         c.globalAlpha=(1-smooth((u-.54)/.46))*(.86+.14*cos(j+u*8));
-        if(j%2===0){
+        if((p.kind===1||p.kind===2)&&age<.47&&j%3===0){
+          const h=5*(1-age/.47);
+          c.beginPath();c.moveTo(-h,0);c.lineTo(0,-h*1.65);c.lineTo(h,.2*h);c.lineTo(0,h);c.closePath();
+          c.fillStyle=j%2?'#a4e9ff':'#ffded9';c.fill();
+          c.beginPath();c.moveTo(0,-h*1.65);c.lineTo(h,.2*h);c.lineTo(0,h);c.fillStyle='#fff';c.fill();
+        }else if(j%2===0){
           c.scale(.72+.39*cos(j)**2,.72+.39*cos(j)**2);
           c.strokeStyle='#fff';c.lineWidth=1.35;c.lineCap='round';c.beginPath();
           for(let n=0;n<6;n++){
@@ -1208,11 +1230,11 @@ class WinterScene {
         project(cam,p.x,p.y,p.z,pos);
         const m=fog?1:clip(k*p.pop+(1-p.pop)*k**3);
         const u=fog?1:1-(1-m)**3+.145*sin(PI*m);
-        const d=pos.zoom;
+        const d=min(1.39,pos.zoom)*(this.spaceZoom||1);
         x=mix(x,cx+pos.x*spanX*d+(sx*p.cph+cxp*p.sph)*7,u);
         y=mix(y,cy+pos.y*spanY*d+(cyp*p.cph-sy*p.sph)*7,u);
         z=mix(z,pos.z*s*.54,u);
-        r=mix(r,stretch*(p.kind?p.size*.88:p.size*.88)*d,u);
+        r=mix(r,stretch*p.size*.88*min(p.kind?1.29:1.47,d),u);
         f=smooth((y/h-.11)*10)*smooth((1.01-y/h)*9);
         alpha=mix(alpha,min(1,.34+d*.46)*f*(p.kind?min(1,d*1.09):i%5===0?0:1),clip(u));
       }
@@ -1234,6 +1256,16 @@ class WinterScene {
       target.globalAlpha=bright;
       target.fillStyle=(fog?dust:palette)[i%8];
       target.fillRect(x,y,a,a);
+      if(!out&&i%39===0&&z>0&&v>.065&&a>.45){
+        const dx=(x<cx?-1:1)*s*(.009+.009*p.key),dy=s*.009;
+        c.globalAlpha=bright*.64;c.strokeStyle=i%2?'#85e2bc':'#fee7a3';c.lineWidth=min(1.25,a);
+        c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y+dy);
+        for(let n=1;n<=3;n++){
+          const f=n*.23;
+          c.moveTo(x+dx*f,y+dy*f);c.lineTo(x+dx*(f+.32),y+dy*(f-.16));
+          c.moveTo(x+dx*f,y+dy*f);c.lineTo(x+dx*(f+.07),y+dy*(f+.48));
+        }c.stroke();
+      }
       if(trail&&i%13===0){
         target.globalAlpha=bright*trail*.65;target.strokeStyle='#cfefec';target.lineWidth=min(1.4,a);
         target.beginPath();target.moveTo(x,y);
@@ -1320,7 +1352,7 @@ class WinterScene {
     this.age+=dt;
     if(!this.reduced)this.time+=dt*(this.viewerOpen?.22:1);
     // Reduce optional detail first. Require several stable samples before changing backing resolution.
-    if(dt>0&&!this.reduced){
+    if(dt>0&&!this.reduced&&!this.throttled){
       this.frameMean+=.085*(min(dt,.1)-this.frameMean);
       this.adjustTime+=dt;
       if(this.adjustTime>.45){
@@ -1400,6 +1432,8 @@ class WinterScene {
       halo(c,0,.036,.094,.013,'#a4fffaa1');
       function present(x,y,w,h,light,deep,ribbon,shine,tilt){
         c.save();c.translate(x,y);c.rotate(tilt);
+        c.fillStyle='#10293c66';c.beginPath();c.ellipse(-w*.13,h*.08,w*.68,h*.155,0,0,TAU);c.fill();
+        halo(c,0,h*.17,w*.65,h*.39,light+'56');
         halo(c,0,-h*.46,w*1.14,h*1.17,light+'99');
         halo(c,0,0,w*.82,h*.14,light+'86');
         c.fillStyle=deep+'92';c.fillRect(-w*.48,-h,w*.96,h);
