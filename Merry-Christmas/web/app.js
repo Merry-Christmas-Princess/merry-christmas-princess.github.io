@@ -395,7 +395,7 @@
     drag.x=e.clientX;drag.y=e.clientY;drag.t=e.timeStamp;
   });
 
-  let noiseBuffer,lastChime=-1;
+  let fxLimiter,noiseBuffer,lastChime=-1;
   function soundFor(kind,x=innerWidth/2){
     const now=performance.now();
     if(!audioWanted||document.hidden||now-lastChime<55)return;
@@ -403,11 +403,18 @@
     try{
       const ac=bellCtx||(bellCtx=new (window.AudioContext||window.webkitAudioContext)());
       if(ac.state==='suspended')ac.resume().catch(()=>{});
-      const bus=ac.createGain();bus.gain.value=.72;
+      if(!fxLimiter){
+        fxLimiter=ac.createDynamicsCompressor();
+        fxLimiter.threshold.value=-7;fxLimiter.knee.value=5;fxLimiter.ratio.value=12;
+        fxLimiter.attack.value=.002;fxLimiter.release.value=.14;
+        fxLimiter.connect(ac.destination);
+      }
+      const bus=ac.createGain();
+      bus.gain.value=(kind===5||kind===6||kind==='card')?2.05:1.65;
       if(ac.createStereoPanner){
         const pan=ac.createStereoPanner();pan.pan.value=clamp(x/innerWidth)*1.35-.675;
-        bus.connect(pan);pan.connect(ac.destination);
-      }else bus.connect(ac.destination);
+        bus.connect(pan);pan.connect(fxLimiter);
+      }else bus.connect(fxLimiter);
       const t=ac.currentTime+.007;
       function tone(f,d,v,delay=0,end=f){
         const osc=ac.createOscillator(),amp=ac.createGain(),a=t+delay;
