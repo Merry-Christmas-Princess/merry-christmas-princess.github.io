@@ -206,9 +206,9 @@ function driftFoot(c){
 }
 function snowGuest(c,x,y,sz,scene){
   const elapsed=(performance.now()-(scene.waveAt||-99999))/1000;
-  const t=elapsed,stop=smooth(t/.22)*(1-smooth((t-.89)/.41)),joke=smooth((t-.93)/.42)*(1-smooth((t-2.07)/.52));
-  const wink=smooth((t-1.52)/.09)*(1-smooth((t-1.7)/.12));
-  const talk=t<2.2?abs(sin(t*14))*smooth(t/.15)*(1-smooth((t-1.82)/.32)):0;
+  const t=elapsed,stop=smooth(t/.22)*(1-smooth((t-.89)/.41)),joke=0;
+  const wink=0;
+  const talk=t<1.18?abs(sin(t*12))*smooth(t/.1)*(1-smooth((t-.9)/.28)):0;
   const coal='#202635',wood='#493324';
   function line(d,color,l){
     c.lineCap='round';c.lineJoin='round';c.strokeStyle=color;c.lineWidth=l;c.stroke(new Path2D(d));
@@ -324,11 +324,11 @@ function snowFriends(c,w,h,g,scene){
     el.style.width=max(44,sz*.55)+'px';el.style.height=max(44,sz)+'px';
     el.style.transform='translate('+x+'px,'+(y-sz*.5)+'px) translate(-50%,-50%)';
     const elapsed=(performance.now()-(scene.waveAt||-9999))/1000;
-    if(elapsed<2.3){
-      c.save();c.globalAlpha*=smooth((2.3-elapsed)*3);
+    if(elapsed<1.64){
+      c.save();c.globalAlpha*=smooth((1.64-elapsed)*3);
       c.font='italic bold '+max(14,sz*.125)+'px Georgia';c.fillStyle='#fff5cf';
       c.textAlign='center';c.shadowColor='#002b46';c.shadowBlur=4;
-      c.fillText("Don't touch me, pretty girl!",max(106,min(w-106,x)),y-sz-9-4*sin(elapsed*2),min(w*.88,211));c.restore();
+      c.fillText("Don't touch me!",max(106,min(w-106,x)),y-sz-9-4*sin(elapsed*2),min(w*.88,211));c.restore();
     }
     return;
   }
@@ -864,7 +864,7 @@ class WinterScene {
     document.getElementById('world').append(pal);
     pal.onclick=()=>{
       const now=performance.now();
-      if(this.target||this.helloBusy||now-(this.waveAt||-99999)<2600)return;
+      if(this.target||this.helloBusy||now-(this.waveAt||-99999)<1750)return;
       this.waveAt=now;
       if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
       const synth=window.speechSynthesis;
@@ -877,17 +877,12 @@ class WinterScene {
       const finish=()=>{if(this.lineKey===key){this.helloBusy=false;this.lineKey=null}};
       const timer=setTimeout(finish,6000);
       const done=()=>{clearTimeout(timer);finish()};
-      const speakPart=second=>{
-        if(this.lineKey!==key||this.target){done();return}
-        const phrase=new SpeechSynthesisUtterance(second?'Pretty girl!':"Don't touch me!");
-        phrase.voice=voice;phrase.lang=voice?.lang||'en-US';
-        phrase.pitch=second?1.18:1.32;phrase.rate=second?.93:1.09;phrase.volume=1;
-        phrase.onstart=()=>{if(this.lineKey===key)this.waveAt=performance.now()-(second?1040:0)};
-        phrase.onerror=done;
-        phrase.onend=()=>{if(second)done();else setTimeout(()=>speakPart(true),115)};
-        try{synth.speak(phrase)}catch{done()}
-      };
-      speakPart(false);
+      const phrase=new SpeechSynthesisUtterance("Don't touch me!");
+      phrase.voice=voice;phrase.lang=voice?.lang||'en-US';
+      phrase.pitch=1.23;phrase.rate=1.04;phrase.volume=1;
+      phrase.onstart=()=>{if(this.lineKey===key)this.waveAt=performance.now()};
+      phrase.onerror=phrase.onend=done;
+      try{synth.speak(phrase)}catch{done()}
     };
     this.age=0;this.time=0;this.mix=0;this.target=0;this.angle=.018;this.pitch=0;
     this.speed=0;this.pitchV=0;this.dragging=false;this.hot=false;
