@@ -11,19 +11,23 @@
   <link rel="stylesheet" href="./web/style.css">
   <script defer src="./loi-nhan.js"></script>
   <script defer src="./web/media.js"></script>
-  <script defer src="./web/scene.js?v=stardust81"></script>
-  <script defer src="./web/app.js?v=stardust81"></script>
+  <script defer src="./web/scene.js?v=velvet90"></script>
+  <script defer src="./web/app.js?v=velvet90"></script>
 <style>
-#paper{background:radial-gradient(ellipse at 44% 38%,#fffef7,#fff6e1 72%,#efdbb9);border-radius:9px;box-shadow:0 18px 65px #0009,0 0 42px #ffbc5240,inset 0 0 24px #bf85382b}
-#paper .inner{border:1px solid #b18948;box-shadow:0 0 0 3px #fff8e9,0 0 0 4px #c9a262;background:linear-gradient(135deg,#d7b66e1a,transparent 25%),linear-gradient(315deg,#dfb56221,transparent 24%)}
-#paper .holly{position:static;display:block;width:clamp(78px,26%,116px);margin:-10px auto 10px;color:#21634e;transform:none}
-#paper #salute{font-size:clamp(1.7rem,5.8vw,2.25rem);line-height:1.22;overflow-wrap:anywhere;color:#882638}
-#paper #message{color:#493429;line-height:1.74;margin:1em 0}
-#paper #signature{color:#882638;line-height:1.3;overflow-wrap:anywhere}
-.sealRow{display:flex;align-items:center;justify-content:center;gap:13px;margin:19px auto -7px}
-.sealRow:before,.sealRow:after{content:'';width:31%;height:1px;background:linear-gradient(90deg,transparent,#b98b42)}
+#paper{background:linear-gradient(115deg,#fffcf5,#fffefb 53%,#faf2e5);padding:13px;border-radius:3px;box-shadow:0 20px 62px #0009,0 0 36px #ffdaa026}
+#paper .inner{padding:clamp(20px,4.4vmin,40px);border:1px solid #c9aa77;box-shadow:inset 0 0 0 4px #fffaf1,inset 0 0 0 5px #dcc7a75e}
+#paper .holly{display:none}
+#paper .inner:before,.sealRow{content:'✧　✦　✧';display:block;text-align:center;font:17px/1.25 Georgia,serif;color:#b58a49;letter-spacing:.06em;margin:0 auto 17px}
+#paper #salute,#paper #signature{font-family:'Segoe Script','Snell Roundhand','Apple Chancery',var(--serif);color:#793146;line-height:1.38;overflow-wrap:anywhere}
+#salute{font-size:clamp(1.57rem,5vw,2rem)}
+#paper #message{color:#49383a;line-height:1.76;font-size:clamp(16px,2.12dvh,18px);margin:1.1em 0;display:block}
+#message:after,#message .ink{white-space:pre-wrap;grid-area:1/1;min-width:0;overflow-wrap:anywhere}
+#message:after{display:none}
+#signature{font-size:1.47rem}
+.sealRow{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px auto 0}
+.sealRow:before,.sealRow:after{content:'';width:28%;height:1px;background:linear-gradient(90deg,transparent,#c8a066)}
 .sealRow:after{transform:scaleX(-1)}
-.sealRow span{display:grid;place-items:center;width:37px;height:37px;border-radius:49% 53% 47% 51%;background:radial-gradient(ellipse at 32% 18%,#ce5046,#a02332 53%,#691829);color:#ffdb91;font:22px/1 Georgia,serif;box-shadow:0 2px 4px #53241555,inset 0 0 0 3px #ad3035,inset 0 0 0 4px #e89461;text-shadow:0 1px 2px #501920}
+.sealRow span{font-size:20px;color:#b38a50}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -84,11 +88,20 @@
     <article id="paper" tabindex="0">
       <div class="inner">
         <svg class="holly" viewBox="0 0 112 46" aria-hidden="true"><use href="#sprig"/></svg>
-        <h2 id="salute"></h2><div id="message"></div><p id="signature"></p><div class="sealRow" aria-hidden="true"><span>❄︎</span></div>
+        <h2 id="salute"></h2><div id="message"></div><p id="signature"></p><div class="sealRow" aria-hidden="true"><span>❦</span></div>
       </div>
     </article>
   </div>
 </dialog>
 <noscript>Bật JavaScript để xem thiệp Giáng sinh này nhé.</noscript>
-</body>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const el=document.getElementById('message');
+ if(!el)return;
+ el.dataset.copy=el.textContent;
+ const size=()=>{el.style.minHeight='';const s=el.textContent;el.textContent=el.dataset.copy;el.style.minHeight=el.offsetHeight+'px';el.textContent=s};
+ const dialog=document.getElementById('letter');
+ new MutationObserver(()=>{if(dialog.open)size()}).observe(dialog,{attributes:true,attributeFilter:['open']});
+});
+</script></body>
 </html>
