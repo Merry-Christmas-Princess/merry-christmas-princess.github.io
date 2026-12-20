@@ -346,13 +346,45 @@ class WinterScene {
       const flash=Math.exp(-(((age-5.14)/.42)**2));
       const pulse=.91+.08*cos(t*2.1)+flash*.81;
       c.globalAlpha=crest;
-      halo(c,x,y,s*.105*pulse,s*.117*pulse,'#ffcc4f60');
+      halo(c,x,y,s*.092*pulse,s*.094*pulse,'#ffcc4f3b');
       halo(c,x,y,s*(.10+flash*.27),s*.002,'#ffe79b94');
       for(let j=0;j<3;j++){
         c.save();c.translate(x,y);c.rotate(j*PI/3+t*.088);
         halo(c,0,0,s*pulse*(j?.034:.055),s*.0028,'#ffe195c4');c.restore();
       }
-      sprite(c,sun,x,y,s*.049*pulse);
+      // Continue the spiral into an airy constellation at its tip.
+      c.save();
+      c.translate(x,y);
+      c.rotate(.035*sin(t*.72));
+      const rnd=randomFrom(2412),R=s*.041*(1+.026*sin(t*2.1));
+      const tips=Array.from({length:10},(_,j)=>{
+        const a=j*PI/5-PI/2,d=R*(j%2?.455:1);
+        return [cos(a)*d,sin(a)*d];
+      });
+      for(let j=0;j<10;j++){
+        const a=tips[j],b=tips[(j+1)%10];
+        for(let i=0;i<20;i++){
+          const f=i/20,phase=rnd()*TAU;
+          const glint=.5+.5*sin(phase+t*2.1);
+          const d=R*(i%3?.077:.25);
+          const xx=mix(a[0],b[0],f)+(rnd()-.5)*d;
+          const yy=mix(a[1],b[1],f)+(rnd()-.5)*d;
+          c.globalAlpha=crest*(.42+.52*glint);
+          disk(c,xx,yy,max(.37,R*(.017+.033*rnd())),i%6?'#ffda78':'#d0fff8');
+          if(i%3===0)sprite(c,i%9?gold:mint,xx,yy,R*(.14+.19*glint));
+        }
+        if(!(j%2)){
+          c.globalAlpha=crest*(.56+.39*cos(j+t*2.4));
+          sprite(c,sun,a[0],a[1],R*.4);
+        }
+      }
+      for(let j=0;j<46;j++){
+        const a=rnd()*TAU,d=R*(.22+rnd()*1.05);
+        c.globalAlpha=crest*(.42+.38*sin(2*t+j));
+        disk(c,d*cos(a),d*sin(a),max(.4,R*rnd()*.043),'#fffac7');
+      }
+      c.restore();
+      sprite(c,sun,x,y,s*.026*pulse);
     }
     c.restore();
   }
@@ -627,27 +659,6 @@ class WinterScene {
     bloom.drawImage(this.canvas,0,0,bloom.canvas.width,bloom.canvas.height);
     c.save(); c.globalCompositeOperation='screen'; c.globalAlpha=.30-.135*k;
     c.drawImage(bloom.canvas,0,0,w,h); c.restore();
-    // A small faceted gold star above the bloom keeps the five tips legible.
-    if(k<.46&&p>.91){
-      c.save();
-      c.globalAlpha=smooth((p-.91)/.09)*(1-smooth(k/.46));
-      c.translate(cx,top+s*.011);
-      const r=s*.036*(1+.036*cos(this.time*2.1));
-      const points=Array.from({length:10},(_,i)=>{
-        const angle=i*PI/5-PI/2,rad=i%2?r*.46:r;
-        return [cos(angle)*rad,sin(angle)*rad];
-      });
-      c.lineJoin='round';
-      c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.closePath();
-      c.lineWidth=max(1.6,r*.12);c.strokeStyle='#a86112';c.stroke();
-      c.lineWidth=max(.9,r*.065);c.strokeStyle='#fffad8';c.stroke();
-      for(let i=0;i<10;i++){
-        c.beginPath();c.moveTo(0,0);c.lineTo(...points[i]);c.lineTo(...points[(i+1)%10]);c.closePath();
-        c.fillStyle=i%2?'#fff4a0':'#ffae26';c.fill();
-      }
-      sprite(c,sun,0,0,r*.68);
-      c.restore();
-    }
     this.fall(fg,true);this.drawBursts(fg);
     this.onFrame?.(k);
   }
