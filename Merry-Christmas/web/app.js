@@ -119,6 +119,7 @@
         if(viewer.open&&!cards.length)viewer.close();
       });
       card.append(image);photos.append(card);cards.push(card);image.src=src;
+      if(image.decode)image.decode().catch(()=>{});
       card.addEventListener('click',e=>{if(e.detail===0||!dragged)showPhoto(card)});
     }
   });
@@ -203,7 +204,14 @@
   let ducked=false;
   function frame(k) {
     const talking=!!scene.helloBusy&&!scene.target;
-    if(!voicing&&ducked!==talking){ducked=talking;audio.volume=talking?.15:.52}
+    ducked=talking;
+    if(!audio.paused){
+      const end=audio.duration-audio.currentTime;
+      const edge=audio.duration>3?ease(min(audio.currentTime/.38,end/.55)):1;
+      const desired=(talking||voicing?.15:viewer.open?.35:.52)*edge;
+      const gap=desired-audio.volume;
+      if(abs(gap)>.0005)audio.volume+=gap*(edge<1?.46:.18);
+    }
 
     if(!k && !scene.target){orbit.hidden=true;return}
     const {cx,cy,angle,time:t,w,h,spanX,spanY}=scene;
@@ -213,7 +221,8 @@
     const layout=cards.map((el,i)=>{
       const [xx,yy,zz,spin0,turn0,mag]=memory[i],ph=i*5.46;
       const p=scene.project(xx+.056*sin(openTime*.55+ph),yy+.036*sin(openTime*.76+i),zz+.055*cos(openTime*.68-i));
-      const scale=(.11+.92*p.zoom)*mag;
+      p.zoom=min(1.4,p.zoom)*(scene.spaceZoom||1);
+      const scale=min(1.32,(.11+.92*p.zoom)*mag);
       const size=width*scale;
       const start=clamp((k-.061-i*.019)/.874);
       const bloom=1-pow(1-start,3)+.117*sin(PI*start);
@@ -232,14 +241,14 @@
       return {el,x,y,z:p.z,scale,size,spin,tilt,yaw,bloom,start,face};
     });
     // Giữ vùng bấm vào phong thư và tâm mỗi ảnh ngay cả khi các ảnh lướt qua nhau.
-    for(let pass=0;pass<3;pass++){
+    for(let pass=0;pass<5;pass++){
       for(let i=0;i<layout.length;i++){
         const a=layout[i];
         for(let j=-1;j<i;j++){
           const b=layout[j];
           const dx=a.x-(b?b.x:cx),dy=a.y-(b?b.y:cy);
           const distance=Math.hypot(dx,dy)||.001;
-          const limit=b?(a.size+b.size)*.449:mailW*.60+a.size*.61;
+          const limit=b?(a.size+b.size)*.556:mailW*.72+a.size*.69;
           if(distance>=limit)continue;
           const push=(limit-distance)*(b?.49:1);
           a.x+=dx/distance*push;a.y+=dy/distance*push;
@@ -297,6 +306,7 @@
   scene.onFrame=frame;
   function change(open) {
     if(Boolean(scene.target)===open)return;
+    soundFor('wind'); fingers.clear();pinch=null;scene.spaceZoom=1;
     if(!open){sequence++;unveiling=false;hood.getAnimations().forEach(a=>a.cancel())}
     santa.hidden=open;if(open){quietSanta();scene.stopGreeting?.()}
     treeSnow.style.opacity=open?"0":"1";
@@ -365,7 +375,40 @@
   },true);
 
   let snowAt=-Infinity;
+  const fingers=new Map();
+  let pinch=null;
+  orbit.style.touchAction='none';
+  function separation(){
+    const [a,b]=fingers.values();
+    return max(12,Math.hypot(a.x-b.x,a.y-b.y));
+  }
   orbit.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||!scene.target)return;
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(fingers.size>=2){
+      pinch={span:separation(),zoom:scene.spaceZoom||1};
+      drag=null;dragged=true;popped=false;scene.dragging=true;
+      scene.speed=scene.pitchV=0;orbit.classList.add('moving');
+      e.target.setPointerCapture(e.pointerId);
+    }
+  },true);
+  orbit.addEventListener('pointermove',e=>{
+    const pt=fingers.get(e.pointerId);
+    if(!pt)return;
+    pt.x=e.clientX;pt.y=e.clientY;
+    if(pinch&&fingers.size>=2)scene.spaceZoom=max(.72,min(1.32,pinch.zoom*separation()/pinch.span));
+  },true);
+  function liftFinger(e){
+    if(!fingers.delete(e.pointerId)||!pinch)return;
+    if(fingers.size===0){pinch=null;scene.dragging=false;orbit.classList.remove('moving')}
+    else if(fingers.size>=2)pinch={span:separation(),zoom:scene.spaceZoom};
+  }
+  for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,liftFinger,true);
+  window.addEventListener('blur',()=>{
+    fingers.clear();pinch=null;drag=null;scene.dragging=false;orbit.classList.remove('moving');
+  });
+  orbit.addEventListener('pointerdown',e=>{
+    if(pinch)return;
     if(drag||!e.isPrimary||e.button!==0)return;
     dragged=false;
     popped=false;
@@ -436,6 +479,7 @@
         src.connect(filter).connect(gain).connect(bus);src.start(a);src.stop(a+d);
       }
       switch(kind){
+        case 'wind':rustle(430,.63,.108);rustle(880,.49,.054,.095);rustle(1550,.31,.025,.19);break;
         case 1:case 2:{
           const root=kind===1?1318.51:987.77;
           tone(root,.48,.112);tone(root*2.52,.24,.044);tone(root*1.5,.33,.053,.055);break;
@@ -483,6 +527,13 @@
     $('count').textContent=(current+1)+' / '+cards.length;
     $('pager').hidden=cards.length<2;
     if(animate&&!scene.reduced)print.animate([{opacity:.5,translate:(index>before?50:-50)+'px 0'},{opacity:1,translate:'0 0'}],{duration:290,easing:'ease-out'});
+    if(!scene.reduced){
+      const shine=document.createElement('span');
+      shine.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;background:linear-gradient(112deg,transparent 38%,#fff2 46%,#fff6 50%,#ffefc51c 56%,transparent 64%) 100% 0/320% 100% no-repeat';
+      print.append(shine);
+      const sweep=shine.animate([{backgroundPosition:'100% 0',opacity:0},{opacity:.78,offset:.46},{backgroundPosition:'0% 0',opacity:0}],{delay:animate?130:310,duration:810});
+      sweep.onfinish=sweep.oncancel=()=>shine.remove();
+    }
   }
 
   const note=$('message'),prose=note.textContent;
@@ -579,9 +630,14 @@
   }
   if(window.ResizeObserver)new ResizeObserver(fit).observe(ui);
   window.addEventListener('resize',fit);document.fonts.ready.then(fit);
+  let activeAt=performance.now();
+  const wake=()=>{activeAt=performance.now()};
+  for(const ev of ['pointerdown','keydown','pointerup','visibilitychange'])document.addEventListener(ev,wake,true);
   document.addEventListener('visibilitychange',()=>{last=performance.now()});
   function tick(now){
     if(!document.hidden){
+      scene.throttled=!scene.dragging&&scene.target===scene.mix&&!unveiling&&!scene.helloBusy&&(viewer.open||letter.open||now-activeAt>12500);
+      if(scene.throttled&&now-last<(viewer.open||letter.open?40:30)){requestAnimationFrame(tick);return}
       const dt=min(.10,(now-last)/1000);
       if(!scene.reduced||scene.dragging||scene.target!==scene.mix||now-last>150){
         scene.viewerOpen=viewer.open;scene.update(max(0,dt)); last=now;
