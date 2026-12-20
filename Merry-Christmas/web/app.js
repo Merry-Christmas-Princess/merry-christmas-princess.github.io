@@ -51,6 +51,9 @@
   ['pointerdown','touchend','click','keydown'].forEach(name=>document.addEventListener(name,e=>{
     if(!musicButton.contains(e.target))startSong();
   },{capture:true,passive:true}));
+  const gloss=document.createElement('style');
+  gloss.textContent='.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent calc(var(--shine) - 19%),#ffffff2e var(--shine),transparent calc(var(--shine) + 16%))}#viewer::backdrop{backdrop-filter:blur(9px);background:#050e2180}';
+  document.head.append(gloss);
   const scene=new WinterScene($('sky'));
 
   const santa=scene.voiceButton=document.createElement('button');
@@ -149,10 +152,13 @@
     const rot='rotateY('+face*90+'deg) ';
     const body=panel(.686,.58,rot+'translate3d(0,.10em,.34em)',silk+','+crossBand+',linear-gradient(#520017aa,transparent 19%),'+velvet,rim);
     const lid=panel(.744,.148,rot+'translate3d(0,-.254em,.37em)',silk+',linear-gradient(#ff4855,#ad0024)',rim);
+    const lining=panel(.686,.58,rot+'translate3d(0,.10em,.337em) rotateY(180deg)','linear-gradient(#ffe29a 0 3%,#8a1832 4%,#400b20 92%)','inset 0 0 .05em #280415');
+    panel(.744,.148,rot+'translate3d(0,-.254em,.367em) rotateY(180deg)','linear-gradient(#711127,#af2436 91%,#ffce72)');
     sides.push([body,lid]);
   }
   const cap=panel(.742,.742,'translateY(-.328em) rotateX(90deg)',silk+','+crossBand+','+velvet,rim);
-  panel(.742,.742,'translateY(-.18em) rotateX(-90deg)','#740e23',rim);
+  panel(.684,.684,'translateY(.386em) rotateX(90deg)','radial-gradient(ellipse,#ffcc79,#933049 58%,#44051a)',rim);
+  panel(.742,.742,'translateY(-.326em) rotateX(-90deg)','#740e23',rim);
   panel(.684,.684,'translateY(.389em) rotateX(-90deg)',silk+','+crossBand+',#ab0c28',rim);
   // Four curved loops built from tangent strips of gold ribbon.
   for(let k=0;k<4;k++){
@@ -241,13 +247,17 @@
     layout.forEach(({el,x,y,z,scale,spin,tilt,yaw,bloom,start,face},i)=>{
       el.style.opacity=String(ease(start*3)*min(1,.94+.1*z));
       const fold=(1-min(1,bloom))*(i%2?-1:1);
-      const shown=max(.01,scale*bloom)*(face?1.12:1);
+      const focus=el.focusRatio=(el.focusRatio||0)+((face?1:0)-(el.focusRatio||0))*(scene.reduced?1:.18);
+      const shown=max(.01,scale*bloom)*(1+.1*focus);
+      const softness=clamp(-z*.84)*(1-focus);
+      el.style.filter=softness>.07?'blur('+softness.toFixed(2)+'px)':'none';
+      el.style.setProperty('--shine',Math.round(48+64*sin(angle+i*1.73+t*.19))+'%');
       // Project the bounding sphere so a tilted photo stays inside the viewport.
       const radius=width*shown*.798;
       const pad=min(min(w,h)*.49,6+radius/Math.sqrt(max(.5,1-(radius/780)**2)));
       const px=max(pad,min(w-pad,cx+(x-cx)*bloom));
       const py=max(pad,min(h-pad,cy+(y-cy)*bloom));
-      place(el,px,py,z,shown,spin+fold*82,yaw+fold*204,tilt);
+      place(el,px,py,z,shown,spin*(1-.85*focus)+fold*82,yaw*(1-.94*focus)+fold*204,tilt*(1-.93*focus));
     });
     const env=ease((k-.34)/.52);
     mail.style.opacity=String(env);
@@ -508,7 +518,7 @@
     if(!document.hidden){
       const dt=min(.10,(now-last)/1000);
       if(!scene.reduced||scene.dragging||scene.target!==scene.mix||now-last>150){
-        scene.update(max(0,dt)); last=now;
+        scene.viewerOpen=viewer.open;scene.update(max(0,dt)); last=now;
       }
     }else last=now;
     requestAnimationFrame(tick);
