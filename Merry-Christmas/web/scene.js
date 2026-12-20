@@ -199,7 +199,7 @@ function snowGuest(c,x,y,sz,scene){
     c.lineCap='round';c.lineJoin='round';c.strokeStyle=color;c.lineWidth=l;c.stroke(new Path2D(d));
   }
   function path(d,col){c.fillStyle=col;c.fill(new Path2D(d))}
-  function ice(x,y,r){return gradient(c.createRadialGradient(x,y,1,x,y,r),['#fffffc','#ecf7ff','#bcd4e9','#7394b3'])}
+  function ice(x,y,r){return gradient(c.createRadialGradient(x,y,1,x,y,r),['#fff8dc','#d9eef9','#95b9d6','#43668b'])}
   function oval(x,y,a,b,fill){
     c.fillStyle=fill;c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.fill()
   }
@@ -245,24 +245,35 @@ function snowFriends(c,w,h,g,scene){
   function friend(x,y,size,k){
     c.save();c.translate(x,y);c.scale(size/110,size/110);
     if(k===1)c.scale(-1,1);
+    const facing=(x<w*.5?1:-1)*(k===1?-1:1);
     const scarf=['#c82339','#128165','#7846a0','#e69a23'][k],trim=['#ffda73','#ffefad','#ffc2cc','#ffefab'][k];
     const shape=(d,col)=>{c.fillStyle=col;c.fill(new Path2D(d))};
     function stroke(d,col,n){c.strokeStyle=col;c.lineWidth=n;c.lineCap='round';c.stroke(new Path2D(d))}
     function ball(x,y,r){
-      const light=c.createRadialGradient(x+6,y-r*.55,1,x,y,r);
-      disk(c,x,y,r,gradient(light,['#fffef2','#f1faff','#c1def2','#739bc3']));
+      const light=c.createRadialGradient(x+facing*r*.36,y-r*.55,.1,x,y,r*1.06);
+      disk(c,x,y,r,gradient(light,['#fff9e5','#c5e7fa','#82a9cd','#344e79']));
     }
+    halo(c,0,-42,63,68,'#76cfff22');
     halo(c,0,-4,51,10,'#061425cf');halo(c,0,-2,42,6,'#9cd9fc99');
     {
       stroke('M-15 -41L-35 -51L-43 -69M-37 -55L-47 -57M-38 -59L-33 -65','#613a2d',3.6);
       stroke(k===0?'M19 -44L36 -51L45 -65M36 -51L46 -51':'M17 -40L39 -35L46 -40M39 -35L44 -30','#613a2d',3.6);
     }
-    ball(0,-26,27);ball(0,-48,21);
+    ball(0,-26,27);
+    halo(c,0,-37,25,11,'#20395b9e');ball(0,-48,21);
+    halo(c,0,-55,24,10,'#253354aa');
+    const speck=randomFrom(807+k);
+    for(let j=0;j<75;j++){
+      const a=speck()*TAU,d=sqrt(speck())*24;
+      disk(c,d*cos(a),-26+d*sin(a),.28+speck()*.54,j%3?'#ffffff88':'#8294ac5c');
+    }
+    c.fillStyle='#aacfe8a3';c.beginPath();c.ellipse(2,-1,28,3.3,0,0,TAU);c.fill();
     for(let i=0;i<3;i++){disk(c,5+i,-43+i*13,3.1,'#23354a');disk(c,6+i,-44+i*13,.9,'#fcefbe')}
     stroke('M-10 -59Q-8 -41 -18 -34',scarf,10);stroke('M-18 -41L-11 -37',trim,3);
     stroke('M-18 -59Q0 -52 17 -59',scarf,11);stroke('M-17 -62Q0 -56 16 -62',trim,2);
+    for(let u=-13;u<16;u+=7)stroke('M'+u+' -60l-1 7',trim+'a6',1.7);
     c.translate(0,-74);c.rotate(k===2?.19:-.1);
-    ball(0,0,19);
+    ball(0,0,19);halo(c,0,-11,19,7,'#35496a95');
     for(const dx of [-5,10]){disk(c,dx,-3,2.3,'#14223b');disk(c,dx+.6,-4,.7,'#fff')}
     disk(c,-11,3,3,'#ed929780');disk(c,13,3,2.7,'#ed929780');
     shape('M1 -1L22 2L1 5Z','#ef7318');stroke('M2 0L13 1','#ffbe54',1.7);
@@ -270,7 +281,8 @@ function snowFriends(c,w,h,g,scene){
     if(k===0){
       shape('M-17 -11L-20 -34H13L15 -11Z','#142338');
       stroke('M-15 -17L12 -17',scarf,6);stroke('M-24 -12H21','#122035',5);stroke('M-19 -34H10','#d8f0ff',3);
-      disk(c,10,-18,3,trim);
+      stroke('M-23 -13Q-8 -15 19 -13','#d7efff',2);
+      stroke('M-13 -31L-12 -21','#426482',2.7);disk(c,10,-18,3,trim);
     }else if(k===1){
       shape('M-19 -8Q-16 -34 4 -30Q18 -27 25 -13Q18 -18 16 -8Z','#d42639');
       stroke('M-18 -10Q0 -14 18 -9','#fafaff',7);ball(25,-13,6);
@@ -296,6 +308,11 @@ function snowFriends(c,w,h,g,scene){
     }
     return;
   }
+  c.save();c.globalAlpha=.59;
+  friend(w*.238,g+.013*h,z*.36,1);
+  friend(w*.265,g+.016*h,z*.26,2);
+  friend(w*.711,g+.011*h,z*.33,0);
+  c.restore();
   friend(w*.082,g+.082*h,z,0);
   friend(w*.889,g+.061*h,z*.91,1);
   friend(w*.963,g+.085*h,z*.62,2);
@@ -469,9 +486,9 @@ function landscape(w,h,d,ground) {
   }
   c.globalAlpha=1;
   winterLight(c,w,h,false);
-  snowFriends(c,w,h,ground);
   const v=c.createRadialGradient(w/2,h/2,min(w,h)*.36,w/2,h/2,Math.hypot(w,h)*.55);
   v.addColorStop(0,'#00051200');v.addColorStop(1,'#00051794');c.fillStyle=v;c.fillRect(0,0,w,h);
+  snowFriends(c,w,h,ground);
   return c.canvas;
 }
 // Phép chiếu dùng chung cho hạt, đồ trang trí và các ảnh đang trôi.
@@ -499,6 +516,27 @@ function makeField(n) {
     list.push({h:u,rad,co:cos(a),si:sin(a),key:r(),ph:r()*TAU,
       x:rr*cos(theta),y:q*d,z:rr*sin(theta),kind,b:pow(r(),3),
       size:kind>=4?(.028+r()*.009):kind?(.0065+r()*.0135):(.00103+r()**3*.00231),pop:.7+r()*.56});
+  }
+  // Rotate evenly spaced rings with the tree while retaining the original orbit coordinates.
+  const rings=[2,3,3,4,5,6],slots=[.168,.322,.474,.623,.772,.916];
+  let band=0,j=0,other=0;
+  for(const item of list.slice(0,163)){
+    let theta;
+    if(item.kind>=4){
+      const n=rings[band];
+      item.h=slots[band]+.028*sin(j*2.37+band*.95);
+      theta=TAU*(j+.21)/n+band*2.39996;
+      item.kind=4+(j+band+Math.floor(band/2))%3;
+      item.rad=.012+.308*item.h;
+      if(++j===n){band++;j=0}
+    }else{
+      const q=(other+.5)/140;
+      item.h=.085+.89*pow(q,.64);
+      theta=other*2.399963+sin(other*4.74)*.075;
+      item.rad=(.011+.316*pow(item.h,1.05))*(.82+.17*item.key);
+      other++;
+    }
+    item.co=cos(theta);item.si=sin(theta);
   }
   return list;
 }
@@ -810,18 +848,25 @@ class WinterScene {
       if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
       const synth=window.speechSynthesis;
       if(synth.speaking)return;
-      const hi=new SpeechSynthesisUtterance("Don't touch me, pretty girl!");
-      const choices=synth.getVoices().filter(v=>/^en/i.test(v.lang));
-      const preferred=['Guy','Davis','Christopher','Andrew','Brandon','David','Alex','Aaron','Daniel','George','Google US English'];
-      hi.voice=preferred.map(n=>choices.find(v=>v.name.includes(n))).find(Boolean)||choices.find(v=>v.lang==='en-US')||choices[0]||null;
-      hi.lang=hi.voice?.lang||'en-US';hi.pitch=1.22;hi.rate=1.01;hi.volume=1;
+      const voices=synth.getVoices().filter(v=>/^en/i.test(v.lang));
+      const order=['Brandon','Christopher','Guy','Evan','Nathan','Tom','Alex','Andrew','Aaron','David','Daniel','Google US English'];
+      const voice=order.map(n=>voices.find(v=>v.name.includes(n))).find(Boolean)||voices.find(v=>v.lang==='en-US')||voices[0]||null;
       this.helloBusy=true;
-      const release=()=>{this.helloBusy=false};
-      const guard=setTimeout(release,5000);
-      hi.onstart=()=>{this.waveAt=performance.now()};
-      hi.onboundary=e=>{if(e.charIndex===16)this.waveAt=performance.now()-1050};
-      hi.onend=hi.onerror=()=>{clearTimeout(guard);release()};
-      synth.speak(hi);
+      const key=this.lineKey=now;
+      const finish=()=>{if(this.lineKey===key){this.helloBusy=false;this.lineKey=null}};
+      const timer=setTimeout(finish,6000);
+      const done=()=>{clearTimeout(timer);finish()};
+      const speakPart=second=>{
+        if(this.lineKey!==key||this.target){done();return}
+        const phrase=new SpeechSynthesisUtterance(second?'Pretty girl!':"Don't touch me!");
+        phrase.voice=voice;phrase.lang=voice?.lang||'en-US';
+        phrase.pitch=second?1.18:1.32;phrase.rate=second?.93:1.09;phrase.volume=1;
+        phrase.onstart=()=>{if(this.lineKey===key)this.waveAt=performance.now()-(second?1040:0)};
+        phrase.onerror=done;
+        phrase.onend=()=>{if(second)done();else setTimeout(()=>speakPart(true),115)};
+        try{synth.speak(phrase)}catch{done()}
+      };
+      speakPart(false);
     };
     this.age=0;this.time=0;this.mix=0;this.target=0;this.angle=.018;this.pitch=0;
     this.speed=0;this.pitchV=0;this.dragging=false;this.hot=false;
@@ -1122,14 +1167,14 @@ class WinterScene {
         const depth=(p.si*ca+p.co*sa);
         z=rr*depth;
         x=cx+rr*(p.co*ca-p.si*sa)*(1+2.5*sin(k*PI));
-        y=top+s*(.029+v*.896+fly*(.06+.14*p.key))+z*.115+s*(p.kind?.009:.003)*(p.sph*sway+p.cph*bob);
+        y=top+s*(.029+v*.896+fly*(.06+.14*p.key))+z*(p.kind>=4?.066:.115)+s*(p.kind?.009:.003)*(p.sph*sway+p.cph*bob);
         if(k>0)y=cy+(y-cy)*(1+2.5*sin(k*PI));
         if(fly)y+=s*fly*.09*sin(p.ph+t*2);
         if(fly)y=min(y,this.base-s*(.005+fly*.025));
         r=p.size*s*(1+z/s*.29)*(.74+.26*eased);
         alpha=smooth(g*2.6)*(.79+.21*depth);
         if(p.kind)alpha*=smooth((g-.16)*2.3);
-        if(p.kind){alpha*=.10+.9*smooth((depth+.62)*1.22); r*=.83+.19*v; }
+        if(p.kind){alpha*=.10+.9*smooth((depth+.62)*1.22); r*=p.kind>=4?.66+.27*v:.83+.19*v; }
       }
       if(out){
         if(!p.kind&&i%5===0&&k>.1)alpha*=1-smooth((k-.1)/.8);
