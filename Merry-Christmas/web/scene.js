@@ -351,8 +351,10 @@ class WinterScene {
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.age=0;this.time=0;this.mix=0;this.target=0;this.angle=.018;this.pitch=0;
     this.speed=0;this.pitchV=0;this.dragging=false;this.hot=false;
-    this.quality=1;this.cam=camera(0,0);
-    this.cloud=makeField(12800);this.targets=[];this.pops=new Map();
+    this.quality=.86;this.frameMean=1/60;this.adjustTime=0;this.cam=camera(0,0);
+    this.cloud=makeField(12800);
+    for(const p of this.cloud){p.cph=cos(p.ph);p.sph=sin(p.ph)}
+    this.targets=[];this.pops=new Map();
     this.visitors=[];
     document.getElementById('world').addEventListener('click',e=>{
       if(!e.detail||this.target||this.mix>.01||e.target.closest('#sound,#home,#orbit'))return;
@@ -371,11 +373,11 @@ class WinterScene {
   resize(){
     const w=this.w=this.canvas.clientWidth,h=this.h=this.canvas.clientHeight;
     if(!w||!h)return;
-    const d=this.dpr=min(devicePixelRatio||1,1.85,max(1,sqrt(2200000/(w*h))));
+    const d=this.dpr=min(devicePixelRatio||1,1.55,max(1,sqrt(1640000/(w*h))));
     for(const canvas of [this.canvas,this.near]){
       if(canvas.width!==Math.ceil(w*d))canvas.width=Math.ceil(w*d);
       if(canvas.height!==Math.ceil(h*d))canvas.height=Math.ceil(h*d);
-      canvas.getContext('2d').setTransform(d,0,0,d,0,0);
+      canvas.getContext('2d').setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
     }
 
     const upper=document.getElementById('title').getBoundingClientRect().bottom;
@@ -585,6 +587,8 @@ class WinterScene {
     this.targets.length=0;
     const {time:t,w,h,size:s,top,cx,cy,cam,spanX,spanY}=this;
     const count=~~((w*h<500000?8200:12800)*this.quality);
+    const sx=sin(t*.57),cxp=cos(t*.57),sy=sin(t*.47),cyp=cos(t*.47);
+    const bob=sin(t*.65),sway=cos(t*.65);
     const turn=t*.255,ct=cos(turn),st=sin(turn);
     const [back,over]=[[],[]], pos={},fg=this.fg;
     const out=k>0, fog=k===1;
@@ -608,8 +612,8 @@ class WinterScene {
         const depth=(p.si*ca+p.co*sa);
         z=rr*depth;
         x=cx+rr*(p.co*ca-p.si*sa);
-        y=top+s*(.029+v*.896+fly*(.06+.14*p.key))+z*.115+s*(p.kind?.009:.003)*sin(p.ph+t*.65);
-        y+=s*fly*.09*sin(p.ph+t*2);
+        y=top+s*(.029+v*.896+fly*(.06+.14*p.key))+z*.115+s*(p.kind?.009:.003)*(p.sph*sway+p.cph*bob);
+        if(fly)y+=s*fly*.09*sin(p.ph+t*2);
         if(fly)y=min(y,this.base-s*(.005+fly*.025));
         r=p.size*s*(1+z/s*.29)*(.74+.26*eased);
         alpha=smooth(g*2.6)*(.79+.21*depth);
@@ -621,8 +625,8 @@ class WinterScene {
         const m=fog?1:clip(k*p.pop+(1-p.pop)*k**3);
         const u=fog?1:1-(1-m)**3+.145*sin(PI*m);
         const d=pos.zoom;
-        x=mix(x,cx+pos.x*spanX*d+sin(t*.57+p.ph)*7,u);
-        y=mix(y,cy+pos.y*spanY*d+cos(t*.47+p.ph)*7,u);
+        x=mix(x,cx+pos.x*spanX*d+(sx*p.cph+cxp*p.sph)*7,u);
+        y=mix(y,cy+pos.y*spanY*d+(cyp*p.cph-sy*p.sph)*7,u);
         z=mix(z,pos.z*s*.54,u);
         r=mix(r,stretch*(p.kind?p.size*.88:p.size*.88)*d,u);
         f=smooth((y/h-.11)*10)*smooth((1.01-y/h)*9);
@@ -685,12 +689,19 @@ class WinterScene {
     const {c,w,h,fg}=this;
     this.age+=dt;
     if(!this.reduced)this.time+=dt;
-    if(dt>.07&&this.age>.4&&!this.reduced)this.quality=max(.59,this.quality-.031);
-    if(dt<.025&&dt>0)this.quality=min(1,this.quality+.0008);
+    if(dt>0&&dt<.15&&!this.reduced){
+      this.frameMean+=.09*(dt-this.frameMean);
+      this.adjustTime+=dt;
+      if(this.adjustTime>.32){
+        this.adjustTime=0;
+        if(this.frameMean>.024)this.quality=max(.38,this.quality-.055);
+        else if(this.frameMean<.018)this.quality=min(1,this.quality+.015);
+      }
+    }
     if(!this.dragging){
       this.angle+=this.speed*dt;this.pitch+=this.pitchV*dt;
       this.speed*=Math.exp(-dt*3.4);this.pitchV*=Math.exp(-dt*4.2);
-      if(this.mix>.9&&!this.reduced&&this.idle>1.8)this.angle+=dt*.081;
+      if(this.mix>.9&&!this.reduced)this.angle+=dt*.081;
       this.idle=(this.idle||0)+dt;
     }else this.idle=0;
     this.cam=camera(this.angle,this.pitch);
