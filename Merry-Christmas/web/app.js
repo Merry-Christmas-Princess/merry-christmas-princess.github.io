@@ -148,6 +148,7 @@
   function change(open) {
     if(Boolean(scene.target)===open)return;
     scene.target=Number(open);scene.age=10;
+    if(!open){for(const f of flakes)f.remove();flakes.clear()}
     scene.dragging=false;drag=null;dragged=false;orbit.classList.remove('moving');
     scene.speed=0;scene.pitchV=0;scene.hot=false;
     if(open){
@@ -166,6 +167,43 @@
     el.onpointerleave=()=>{scene.hot=false};
   }
   let drag=null,dragged=false;
+  // Keep the snow in the active layer, including a newly opened photo or letter.
+  const flakes=new Set();
+  function scatter(x,y,trail=false){
+    if(scene.reduced||!scene.target||scene.mix<.55)return;
+    const layer=viewer.open?viewer:letter.open?letter:ui;
+    const n=trail?2:12, phase=Math.random()*2*PI;
+    const radius=min(1,max(.68,scene.w/650));
+    for(let i=0;i<n;i++){
+      if(flakes.size>=54) {
+        const oldest=flakes.values().next().value;
+        oldest.remove();flakes.delete(oldest);
+      }
+      const flake=document.createElement('span');
+      flake.className='orbit-snow';
+      flake.setAttribute('aria-hidden','true');
+      flake.textContent=i%3===0?'❅':'❄';
+      const size=(trail?9+Math.random()*8:12+Math.random()*11)*radius;
+      const a=phase+(i+Math.random()*.45)*2*PI/n;
+      const r=(trail?12+Math.random()*25:45+Math.random()*55)*radius;
+      const dx=cos(a)*r,dy=sin(a)*r-(trail?7:13);
+      const spin=(Math.random()-.5)*300;
+      flake.style.cssText='position:fixed;z-index:200;pointer-events:none;user-select:none;line-height:1;font-family:Arial,sans-serif;left:'+x+'px;top:'+y+'px;font-size:'+size+'px;color:'+(i%2?'#f4fdff':'#abefff')+';text-shadow:0 0 5px #85e9ff,0 0 10px #61caff;will-change:transform,opacity';
+      layer.append(flake);flakes.add(flake);
+      const pose=(u,fall,s)=>'translate(-50%,-50%) translate('+(dx*u)+'px,'+(dy*u+fall)+'px) rotate('+(spin*u)+'deg) scale('+s+')';
+      const anim=flake.animate([
+        {transform:pose(0,0,.28),opacity:.45},
+        {transform:pose(.63,0,1),opacity:.98,offset:.28},
+        {transform:pose(.91,9,.91),opacity:.78,offset:.62},
+        {transform:pose(1,trail?33:39,.35),opacity:0}
+      ],{duration:(trail?490:670)+Math.random()*210,easing:'linear'});
+      anim.onfinish=anim.oncancel=()=>{flake.remove();flakes.delete(flake)};
+    }
+  }
+  orbit.addEventListener('click',e=>{
+    if(!dragged&&e.detail)scatter(e.clientX,e.clientY);
+  });
+  let snowAt=-Infinity;
   orbit.addEventListener('pointerdown',e=>{
     if(drag||!e.isPrimary||e.button!==0)return;
     dragged=false;scene.dragging=true;scene.speed=0;scene.pitchV=0;
@@ -177,6 +215,10 @@
     if(!drag||drag.id!==e.pointerId)return;
     if(!dragged&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<6)return;
     dragged=true;orbit.classList.add('moving');
+    if(e.timeStamp-snowAt>=42){
+      scatter(e.clientX,e.clientY,true);
+      snowAt=e.timeStamp;
+    }
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     const da=dx*4.3/scene.w,dp=dy*3.3/scene.h;
     const dt=max(9,e.timeStamp-drag.t)*.001;
