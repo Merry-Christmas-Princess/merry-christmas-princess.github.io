@@ -334,13 +334,6 @@ function snowFriends(c,w,h,g,scene){
     const el=scene.pal;
     el.style.width=max(44,sz*.55)+'px';el.style.height=max(44,sz)+'px';
     el.style.transform='translate('+x+'px,'+(y-sz*.5)+'px) translate(-50%,-50%)';
-    const elapsed=(performance.now()-(scene.waveAt||-9999))/1000;
-    if(elapsed<2.1){
-      c.save();c.globalAlpha*=smooth((2.1-elapsed)*3);
-      c.font='italic bold '+max(14,sz*.125)+'px Georgia';c.fillStyle='#fff5cf';
-      c.textAlign='center';c.shadowColor='#002b46';c.shadowBlur=4;
-      c.fillText(elapsed<.49?"Hey!":"Don't touch me!",max(106,min(w-106,x)),y-sz-9-4*sin(elapsed*2),min(w*.88,211));c.restore();
-    }
     return;
   }
   c.save();c.globalAlpha=.51;
