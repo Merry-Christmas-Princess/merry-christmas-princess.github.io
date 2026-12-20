@@ -778,6 +778,20 @@ function glade(c,scene){
   if(k>=.74)return;
   const alpha=1-smooth(k/.74);
   c.save();c.globalAlpha=alpha;
+  const patterns=[[[0,0],[.22,.12],[.39,.05],[.55,.36],[.81,.28],[.88,.59],[.55,.36]],[[0,.5],[.25,.12],[.44,.62],[.71,.21],[1,.42]],[[0,.2],[.21,.51],[.43,.45],[.59,0],[.74,.46],[.43,.45]]];
+  for(let j=0;j<3;j++){
+    const unit=min(w*.135,h*.18);
+    c.save();c.translate(w*[.065,.63,.23][j],h*[.24,.18,.095][j]);
+    c.globalAlpha=alpha*(.61+.14*sin(t*.7+2*j));
+    c.beginPath();
+    for(const [u,v] of patterns[j])c.lineTo(u*unit,v*unit*.72);
+    c.strokeStyle='#b0dafe55';c.lineWidth=.7;c.stroke();
+    for(const [u,v] of patterns[j]){
+      sprite(c,snow,u*unit,v*unit*.72,6);
+      disk(c,u*unit,v*unit*.72,1.14,'#ebf8ff');
+    }
+    c.restore();
+  }
   for(let lane=0;lane<4;lane++){
   const beat=t+.20*sin(t*1.48)-lane*.17,cycle=Math.floor(beat/1.46),q=beat-cycle*1.46,n=cycle*4+lane;
   if(cycle<0 || lane>=2+cycle%3)continue;
@@ -825,12 +839,15 @@ function glade(c,scene){
   for(let j=0;j<5;j++){c.fillStyle='#281f35aa';c.fillRect(-29,-2-j*4,58,1)}
   shape('#89b7da',-12,-38,15,-38,34,-18,5,-18);
   shape('#e6f7ff',-35,-17,-13,-41,16,-41,34,-20,29,-20,14,-36,-10,-36,6,-19,2,-17,-12,-32,-30,-15);
+  const hearth=.79+.10*sin(3.7*t)+.065*sin(6.1*t)+.045*cos(9.8*t);
+  c.save();c.globalAlpha*=hearth;
   for(const x of [-20,12,22]){
-    halo(c,x,-10,14,14,'#ffa22baf');c.fillStyle='#ffe097';c.fillRect(x-3,-14,6,8);
+    halo(c,x,-10,6+11*hearth,7+10*hearth,'#ff9e29cc');c.fillStyle='#ffe097';c.fillRect(x-3,-14,6,8);
     c.fillStyle='#894430';c.fillRect(x-.45,-14,.9,8);c.fillRect(x-3,-11,6,.8);
   }
+  c.restore();
   c.fillStyle='#221c2d';c.fillRect(-9,-14,8,14);disk(c,-3,-7,.85,'#ffdc75');
-  halo(c,-10,2,41,8,'#ffb76199');
+  halo(c,-10,2,34+10*hearth,6+3*hearth,'#ffb76199');
   for(const x of [-20,12,22])halo(c,x,4,7,9,'#ffbb5660');
   for(const side of [-1,1]){
     c.save();c.translate(side*39,3);c.scale(1,side<0?1:.71);
@@ -1235,6 +1252,10 @@ class WinterScene {
         y=mix(y,cy+pos.y*spanY*d+(cyp*p.cph-sy*p.sph)*7,u);
         z=mix(z,pos.z*s*.54,u);
         r=mix(r,stretch*p.size*.88*min(p.kind?1.29:1.47,d),u);
+        if(p.kind&&this.retreat){
+          x+=(x-cx)*.16*this.retreat;y+=(y-cy)*.16*this.retreat;
+          r*=1-.38*this.retreat;
+        }
         f=smooth((y/h-.11)*10)*smooth((1.01-y/h)*9);
         alpha=mix(alpha,min(1,.34+d*.46)*f*(p.kind?min(1,d*1.09):i%5===0?0:1),clip(u));
       }
@@ -1266,6 +1287,17 @@ class WinterScene {
           c.moveTo(x+dx*f,y+dy*f);c.lineTo(x+dx*(f+.07),y+dy*(f+.48));
         }c.stroke();
       }
+        if(i%5!==0){
+          const gust=(t+3.1*p.key+v*1.4)%11;
+          const fall=this.reduced?0:smooth((gust-7.1)/1.55);
+          const cover=1-fall+smooth((gust-8.8)/2.1);
+          c.globalAlpha=bright*cover*.93;c.strokeStyle='#eefaff';c.lineWidth=min(2.6,a+1.1);
+          c.beginPath();c.moveTo(x,y-1);c.quadraticCurveTo(x+dx*.41,y+dy*.17-1.4,x+dx*.96,y+dy*.87-1);c.stroke();
+          if(fall>0&&fall<1)for(let j=0;j<3;j++){
+            c.globalAlpha=bright*(1-fall);
+            disk(c,x+dx*j*.4+fall*s*(.02+.016*j)+sin(t*5+j)*3,y+dy*j*.3+s*fall*fall*(.07+j*.032),1.52-j*.22,'#f3fcff');
+          }
+        }
       if(trail&&i%13===0){
         target.globalAlpha=bright*trail*.65;target.strokeStyle='#cfefec';target.lineWidth=min(1.4,a);
         target.beginPath();target.moveTo(x,y);
@@ -1317,6 +1349,15 @@ class WinterScene {
         if(p.kind===3)cube(dst,x,y,r*scale,p.ph+t*.31+this.angle,t*.25+2*p.ph+this.pitch);
         else sprite(dst,balls[p.kind-1],x,y,r*scale);
         if(r>4&&p.kind!==3){
+          if(k>.65&&r>6){
+            const R=r*scale,sky=this.orbitSky;
+            const u=.5+.32*sin(this.angle+x/w*2+p.ph),v=.5+.31*sin(this.pitch+y/h*2);
+            dst.save();dst.translate(x,y);dst.scale(-R,R);dst.beginPath();dst.arc(0,0,.89,0,TAU);dst.clip();
+            dst.globalAlpha*=.36;dst.globalCompositeOperation='screen';
+            dst.drawImage(sky,sky.width*(u-.17),sky.height*(v-.17),sky.width*.34,sky.height*.34,-1,-1,2,2);
+            dst.strokeStyle='#c8f8ff';dst.lineWidth=.095;dst.beginPath();dst.ellipse(.1-u*.23,.27,.94,.29,.23*(v-.5),.3,2.8);dst.stroke();
+            dst.restore();
+          }
           if(k>.65){dst.save();dst.strokeStyle='#fff9dfad';dst.lineWidth=min(1.5,r*.1);dst.beginPath();dst.arc(x,y,r*.81,3.55,4.74);dst.stroke();dst.restore()}
           const gleam=.24+.76*pow(.5+.5*cos(t*1.85+p.ph+this.angle),5);
           if(gleam>.12){
@@ -1351,15 +1392,18 @@ class WinterScene {
     const {c,w,h,fg}=this;
     this.age+=dt;
     if(!this.reduced)this.time+=dt*(this.viewerOpen?.22:1);
+    const focus=this.viewerOpen?1:0;
+    this.retreat=mix(this.retreat||0,focus,this.reduced?1:1-Math.exp(-dt*7));
+    if(abs(this.retreat-focus)<.002)this.retreat=focus;
     // Reduce optional detail first. Require several stable samples before changing backing resolution.
-    if(dt>0&&!this.reduced&&!this.throttled){
+    if(dt>0&&!this.reduced&&(!this.throttled||dt>.049)){
       this.frameMean+=.085*(min(dt,.1)-this.frameMean);
       this.adjustTime+=dt;
       if(this.adjustTime>.45){
         this.adjustTime=0;
         const slow=this.frameMean>.023,fast=this.frameMean<.0188;
         if(slow)this.quality=max(.36,this.quality-.064);
-        else if(fast)this.quality=min(1,this.quality+.022);
+        else if(fast)this.quality=min(w<700?.88:1,this.quality+.014);
         this.pressure=slow&&this.quality<.61?this.pressure+1:0;
         this.headroom=fast&&this.quality>.88?this.headroom+1:0;
         if(!this.dragging&&this.age>3.4&&(this.mix===0||this.mix===1)){
@@ -1374,8 +1418,9 @@ class WinterScene {
       }
     }
     if(!this.dragging){
-      this.angle+=this.speed*dt;this.pitch+=this.pitchV*dt;
-      this.speed*=Math.exp(-dt*3.4);this.pitchV*=Math.exp(-dt*4.2);
+      const mx=Math.exp(-dt*3.08),my=Math.exp(-dt*3.55);
+      this.angle+=this.speed*(1-mx)/3.08;this.pitch+=this.pitchV*(1-my)/3.55;
+      this.speed*=mx;this.pitchV*=my;
       if(this.mix>.9&&!this.reduced)this.angle+=dt*(this.viewerOpen?.018:.081);
       this.idle=(this.idle||0)+dt;
     }else this.idle=0;
@@ -1389,7 +1434,9 @@ class WinterScene {
     fg.clearRect(0,0,w,h);c.clearRect(0,0,w,h);
     const {size:s,cx,cy,top}=this;
     if(k>0){
-      c.save();c.globalAlpha=smooth(k/.74);c.drawImage(this.orbitSky,0,0,w,h);
+      c.save();c.globalAlpha=smooth(k/.74);
+      const shiftX=.048*sin(this.angle*.55),shiftY=.045*sin(this.pitch*.54);
+      c.drawImage(this.orbitSky,w*(shiftX-.055),h*(shiftY-.055),w*1.11,h*1.11);
       c.restore();
     }
     moonFlight(this.moonCtx,this);
