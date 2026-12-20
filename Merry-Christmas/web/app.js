@@ -298,7 +298,7 @@
   function change(open) {
     if(Boolean(scene.target)===open)return;
     if(!open){sequence++;unveiling=false;hood.getAnimations().forEach(a=>a.cancel())}
-    santa.hidden=open;if(open)quietSanta();
+    santa.hidden=open;if(open){quietSanta();scene.stopGreeting?.()}
     treeSnow.style.opacity=open?"0":"1";
     scene.target=Number(open);scene.age=10;
     if(!open){for(const f of flakes)f.remove();flakes.clear()}
@@ -394,10 +394,62 @@
     scene.pitchV=max(-1.5,min(1.5,dp/dt));
     drag.x=e.clientX;drag.y=e.clientY;drag.t=e.timeStamp;
   });
+
+  let noiseBuffer,lastChime=-1;
+  function soundFor(kind,x=innerWidth/2){
+    const now=performance.now();
+    if(!audioWanted||document.hidden||now-lastChime<55)return;
+    lastChime=now;
+    try{
+      const ac=bellCtx||(bellCtx=new (window.AudioContext||window.webkitAudioContext)());
+      if(ac.state==='suspended')ac.resume().catch(()=>{});
+      const bus=ac.createGain();bus.gain.value=.72;
+      if(ac.createStereoPanner){
+        const pan=ac.createStereoPanner();pan.pan.value=clamp(x/innerWidth)*1.35-.675;
+        bus.connect(pan);pan.connect(ac.destination);
+      }else bus.connect(ac.destination);
+      const t=ac.currentTime+.007;
+      function tone(f,d,v,delay=0,end=f){
+        const osc=ac.createOscillator(),amp=ac.createGain(),a=t+delay;
+        osc.frequency.setValueAtTime(f,a);osc.frequency.exponentialRampToValueAtTime(end,a+d);
+        amp.gain.setValueAtTime(.0001,a);amp.gain.exponentialRampToValueAtTime(v,a+.005);
+        amp.gain.exponentialRampToValueAtTime(.0001,a+d);
+        osc.connect(amp).connect(bus);osc.start(a);osc.stop(a+d+.01);
+      }
+      function rustle(f,d,v,delay=0){
+        if(!noiseBuffer){
+          noiseBuffer=ac.createBuffer(1,Math.ceil(ac.sampleRate*.7),ac.sampleRate);
+          const samples=noiseBuffer.getChannelData(0);
+          for(let j=0;j<samples.length;j++)samples[j]=Math.random()*2-1;
+        }
+        const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain(),a=t+delay;
+        src.buffer=noiseBuffer;filter.type='bandpass';filter.frequency.value=f;filter.Q.value=.76;
+        gain.gain.setValueAtTime(.0001,a);gain.gain.linearRampToValueAtTime(v,a+d*.15);
+        gain.gain.exponentialRampToValueAtTime(.0001,a+d);
+        src.connect(filter).connect(gain).connect(bus);src.start(a);src.stop(a+d);
+      }
+      switch(kind){
+        case 1:case 2:{
+          const root=kind===1?1318.51:987.77;
+          tone(root,.48,.112);tone(root*2.52,.24,.044);tone(root*1.5,.33,.053,.055);break;
+        }
+        case 3:tone(524,.14,.16,0,370);tone(1060,.09,.066);rustle(1150,.06,.09);break;
+        case 4:
+          for(const [f,d,v] of [[659,1.56,.125],[663,1.3,.05],[1318,.95,.071],[1751,.58,.04],[2670,.29,.026]])tone(f,d,v);
+          tone(329.6,1.15,.043,.025);break;
+        case 5:rustle(3900,.095,.18);tone(1950,.082,.08,0,970);tone(2420,.11,.065,.075,1540);break;
+        case 6:for(let j=0;j<4;j++)rustle(1700+j*490,.19,.15,j*.046);tone(1568,.39,.04,.11);break;
+        case 'card':rustle(2400,.073,.19);tone(810,.046,.09,0,425);rustle(1380,.12,.17,.084);break;
+        case 'gift':tone(330,.18,.13,0,165);rustle(1740,.27,.14,.22);
+          [659,830.61,987.77,1318.51].forEach((f,i)=>tone(f,.71,.083,.39+.081*i));break;
+      }
+    }catch{}
+  }
   function release(e) {
     if(!drag||e.pointerId!==drag.id)return;
     if(!dragged&&e.type==='pointerup'){
       popped=scene.popOrnament(drag.hit,drag.startX,drag.startY);
+      if(popped)soundFor(drag.hit.p.kind,drag.startX);
       if(!popped){
         const {startX,startY}=drag;
         requestAnimationFrame(()=>scatter(startX,startY));
@@ -417,6 +469,7 @@
   }
   function setPhoto(index,animate) {
     if(!cards.length)return;
+    if(animate)soundFor('card');
     const before=current;current=(index+cards.length)%cards.length;
     const orig=cards[current].querySelector('img');
     full.src=orig.src;full.alt='Ảnh kỷ niệm '+(current+1);
@@ -462,11 +515,13 @@
     if(unveiling)return;
     const rect=card.getBoundingClientRect();
     if(viewer.open||letter.open||!cards.includes(card))return;
+    soundFor('card',rect.left+rect.width/2);
     setPhoto(cards.indexOf(card),false);viewer.showModal();zoom(print,card);glitter(viewer,rect.left+rect.width/2,rect.top+rect.height/2,false);
   }
   mail.addEventListener('click',async e=>{
     if(e.detail&&dragged)return;
     if(unveiling||viewer.open||letter.open||!scene.target)return;
+    soundFor('gift');
     const seq=++sequence;
     if(!scene.reduced){
       unveiling=true;
