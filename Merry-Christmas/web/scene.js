@@ -229,16 +229,40 @@ function paintVisitors(c,scene){
   const now=performance.now();
   for(let i=scene.visitors.length-1;i>=0;i--){
     const b=scene.visitors[i],t=(now-b.start)*.001;
-    if(t>=5){scene.visitors.splice(i,1);continue}
+    if(t>=6.85){scene.visitors.splice(i,1);continue}
     const {size,k,phase,direction}=b,color=visitorColors[k];
     const flight=q=>{
+      q=5*smooth(max(0,q-.14)/4.86);
       const u=q/5,swirl=min(scene.w*.115,76),lift=min(scene.h*.27,186);
       const dx=direction*(u*min(scene.w*.23,260)+swirl*(sin(q*1.84+phase)-sin(phase))*.66+15*sin(4*q));
       const dy=(b.y<lift+44?1:-1)*lift*u+22*(cos(q*2.7+phase)-cos(phase))+7*sin(q*5);
       const fold=(v,m)=>m-abs(((v%(2*m))+2*m)%(2*m)-m);
       return scene.reduced?[b.x,b.y]:[fold(b.x+dx,scene.w),fold(b.y+dy,scene.h)];
     };
-    const [x,y]=flight(t),fade=1-smooth((t-4.79)/.21);
+        if(t>=5){
+      const [bx,by]=flight(5),u=(t-5)/1.85;
+      c.save();c.translate(bx,by);
+      if(u<.14){c.globalAlpha=1-u/.14;sprite(c,white,0,0,size*.86)}
+      for(let j=0;j<24;j++){
+        const a=phase+j*2.4,dist=size*(.53+.65*sin(j*13)**2)*(1-pow(1-u,9));
+        const px=cos(a)*dist+u*13*sin(7*u+j);
+        const py=sin(a)*dist*.72+u*u*(105+60*cos(j*7)**2)+u*22;
+        c.globalAlpha=(1-smooth((u-.48)/.52))*(.77+.23*cos(j+u*8));
+        c.save();c.translate(px,py);c.rotate(a+u*2);
+        if(j%3===0){
+          c.strokeStyle='#ffffff';c.lineWidth=1.15;c.lineCap='round';
+          c.beginPath();
+          for(let n=0;n<6;n++){
+            c.rotate(PI/3);c.moveTo(0,0);c.lineTo(0,-5);
+            c.moveTo(-1.45,-4);c.lineTo(0,-2.55);c.lineTo(1.45,-4);
+          }
+          c.stroke();
+        }else disk(c,0,0,1+j%3*.55,'#ffffff');
+        sprite(c,snow,0,0,6);c.restore();
+      }
+      c.restore();continue;
+    }
+    const [x,y]=flight(t),fade=1-smooth((t-4.89)/.11);
     const flap=scene.reduced?.9:.22+.78*pow(.5+.5*cos(11*t+.35*sin(4*t)),.7);
     c.save();
     for(let j=1;j<=22&&j*.031<t;j++){
@@ -259,14 +283,66 @@ function paintVisitors(c,scene){
       c.drawImage(visitorWings[k],-4,-119);c.restore();
     }
     sprite(c,white,0,0,42);c.restore();
-    if(t>4.67&&!scene.reduced){
-      const v=(t-4.67)/.33;
-      c.globalAlpha=sin(PI*v);
-      sprite(c,white,0,0,size*.74);
-      for(let j=0;j<12;j++)disk(c,cos(j*2.4)*v*size*.61,sin(j*2.4)*v*size*.61,2*(1-v),color);
-    }
     c.restore();
   }
+}
+// The distant sleigh is drawn in local coordinates, behind the foreground snow.
+const sledBody=new Path2D('M-25 -9 Q-29 -17 -20 -14 Q-14 -29 -6 -15 L-4 -10 Q3 -13 9 -6 Q19 0 22 -9 Q25 -12 27 -8 Q24 2 14 5 L-16 5 Q-25 4 -25 -9Z');
+const santaCoat=new Path2D('M-9 -9 Q-8 -20 -2 -21 L4 -19 L9 -13 L17 -12 L18 -8 L7 -9 L1 -4Z');
+const capPath=new Path2D('M-4 -24 Q-7 -32 -13 -28 Q-3 -37 5 -25Z');
+const deerPath=new Path2D('M-10 -2 L-14 -6 L-12 -1 Q-12 4 -7 4 L3 3 Q8 3 10 -5 L11 -9 L16 -9 L17 -11 L12 -13 L8 -13 L5 -16 L6 -11 L4 -5 Q1 -3 -4 -4Z');
+const antlers=new Path2D('M9 -12 Q7 -18 1 -18 L-2 -22 M4 -17 L3 -22 M7 -16 L8 -21 M11 -13 L11 -18 L8 -23 M11 -18 L15 -21');
+const runners=new Path2D('M-29 7 Q-23 10 -15 9 L20 9 Q32 8 30 4 M-13 4 L-11 9 M12 4 L14 9');
+function moonFlight(c,scene){
+  const {w,h,time:t,mix:k}=scene;
+  if(k>=.65)return;
+  const compact=w/h<1.05,unit=min(w*(compact?.00137:.00083),h*.00127,1.45);
+  const mx=w-(compact?.167:.179)*w;
+  const my=compact?min(.30*h,max(scene.top+.045*scene.size,104+35*unit)):max(.19*h,66+37*unit);
+  c.save();c.translate(mx,my);c.scale(unit,unit);
+  c.globalAlpha=(1-smooth(k/.65))*.79;
+  halo(c,0,0,106,106,'#86c9ff5e');
+  halo(c,0,0,61,61,'#d8f5ff73');
+  const moon=c.createRadialGradient(-12,-13,2,0,0,36);
+  moon.addColorStop(0,'#fffbe8');moon.addColorStop(.84,'#e4f3ff');moon.addColorStop(1,'#acd8f8');
+  disk(c,0,0,36,moon);
+  for(const [x,y,r] of [[-21,-9,6],[-16,-16,3],[13,18,8],[21,10,4],[8,-20,5],[-6,23,3]])disk(c,x,y,r,'#6e98c416');
+  const a=.22*t,drift=28*sin(a-.5);
+  c.translate(drift,16+3*cos(t*.72)-drift*.13);c.rotate(-.16+.025*cos(a));
+  const ink='#09182f';
+  c.lineCap='round';c.lineJoin='round';
+  for(let i=0;i<19;i++){
+    const q=(t*.31+i/19)%1;
+    c.save();c.globalAlpha*=1-q;
+    sprite(c,i%4?snow:gold,-75-q*42,16+q*9+sin(i*34)*5,2+i%4);c.restore();
+  }
+  c.save();c.translate(-57,6+sin(t*1.3));c.scale(.76,.76);
+  c.strokeStyle='#b6e8ff8a';c.lineWidth=1.6;c.stroke(sledBody);
+  c.fillStyle=ink;c.fill(sledBody);c.fill(santaCoat);
+  disk(c,1,-23,5.3,ink);c.fill(capPath);disk(c,-13,-28,1.9,'#fff8d8');
+  c.strokeStyle='#e1f3fb';c.lineWidth=1.35;c.stroke(runners);
+  c.strokeStyle=ink;c.lineWidth=1;c.stroke(runners);
+  c.beginPath();c.moveTo(6,-20);c.lineTo(14,-10);c.stroke();
+  c.restore();
+  let prevX=-47,prevY=-2;
+  for(let i=0;i<4;i++){
+    const phase=t*3.1-i*.82;
+    const x=-25+i*29,y=3-i*2.2+sin(phase)*2;
+    c.strokeStyle='#7097ae';c.lineWidth=.82;
+    c.beginPath();c.moveTo(prevX,prevY);c.quadraticCurveTo(x-15,y+5,x+5,y-2);c.stroke();
+    prevX=x+6;prevY=y-3;
+    c.save();c.translate(x,y);c.scale(.78,.78);c.rotate(.07*cos(phase));
+    c.fillStyle=ink;c.strokeStyle='#add8ef96';c.lineWidth=1.4;
+    c.stroke(deerPath);c.fill(deerPath);c.strokeStyle=ink;c.lineWidth=1.25;c.stroke(antlers);
+    for(const side of [-1,1])for(const leg of [-1,1]){
+      const hip=leg===1?5:-8,reach=leg*(6+side*4*cos(phase));
+      c.beginPath();c.moveTo(hip,1);c.lineTo(hip+reach*.54,5+side*2*sin(phase));
+      c.lineTo(hip+reach,8+side*2*cos(phase));c.lineWidth=1.9;c.stroke();
+    }
+    if(i===3){sprite(c,pink,17,-10,5);disk(c,17,-10,1.15,'#ffc6ac')}
+    c.restore();
+  }
+  c.restore();
 }
 class WinterScene {
   constructor(canvas) {
@@ -284,7 +360,7 @@ class WinterScene {
       const x=e.clientX-rect.left,y=e.clientY-rect.top;
       const direction=x<this.w*.28?1:x>this.w*.72?-1:Math.random()<.5?-1:1;
       this.visitors.push({x,y,direction,start:performance.now(),phase:Math.random()*TAU,
-        k:Math.floor(Math.random()*visitorWings.length),size:min(72,max(44,this.w*.085))*(.84+.22*Math.random())});
+        k:Math.floor(Math.random()*visitorWings.length),size:min(48,max(30,this.w*.057))*(.84+.22*Math.random())});
       if(this.visitors.length>24)this.visitors.shift();
     },true);
     const rnd=randomFrom(623);
@@ -616,6 +692,7 @@ class WinterScene {
       halo(c,this.cx,this.cy,w*.61,h*.7,'#477b8ce3');
       c.restore();
     }
+    moonFlight(c,this);
     this.fall(c,false);
     if(k<.52){
       c.save();
