@@ -32,7 +32,7 @@ function sprite(c,img,x,y,r) {c.drawImage(img,x-r,y-r,r*2,r*2)}
 function makeLight(rgb, flare=false, soft=false) {
   const c=surface(96);
   const g=c.createRadialGradient(48,48,0,48,48,48);
-  const stops=soft?[[0,.82],[.25,.6],[.8,.11],[1,0]]:[[0,1],[.09,1],[.18,.68],[.31,.29],[.55,.105],[1,0]];
+  const stops=soft?[[0,.82],[.25,.6],[.8,.11],[1,0]]:[[0,1],[.075,.92],[.18,.53],[.32,.26],[.54,.115],[.76,.035],[1,0]];
   for(const [at,a] of stops)g.addColorStop(at,'rgba('+(at<.115&&!soft?'255,255,239':rgb)+','+a+')');
   c.fillStyle=g; c.fillRect(0,0,96,96);
   if(flare){
@@ -74,6 +74,13 @@ function wing(rgb,outline){
   return c.canvas;
 }
 const wings=[wing('#ffb531','#ffe6a1'),wing('#52ecff','#bafaff'),wing('#ff81bd','#ffdaef'),wing('#c7a4ff','#f1e4ff')];
+// A short sequence of beats followed by a glide, with a separate phase for each butterfly.
+function wingBeat(t,phase){
+  const rhythm=t*1.69+phase+.42*sin(.77*t+phase);
+  const glide=smooth((sin(rhythm)-.39)/.58);
+  const beat=t*(12.8+1.5*sin(phase))+phase+1.15*sin(rhythm)+.42*sin(3.7*t+phase);
+  return mix(.13+.87*pow(.5+.5*cos(beat),.68),.90+.05*sin(3*t+phase),glide);
+}
 function butterflies(c,scene,p) {
   const {size:s,cx,top,w,time:t}=scene;
   const narrow=w/s<1.32;
@@ -82,7 +89,11 @@ function butterflies(c,scene,p) {
     const vis=(1-scene.mix*2.2)*smooth((p-(.12+i*.065))/.36);if(vis<=0)return;if(!vis||narrow&&i===4)return;
     const loc=q=>{
       const dx=Math.min(abs(u)*s,w*(.34+.021*(i%2)))*Math.sign(u);
-      return [cx+dx+min(s,w)*(.078*sin(q*.52+2*i)+.023*cos(q*1.18+i*9)),top+s*(v+.048*sin(q*.74+i*14)+.013*sin(q*1.65+i*2))];
+      const beat=q*(.61+.042*i)+i*2.24+.33*sin(q*.64+i);
+      const drift=.061*sin(beat)+.018*sin(2.32*beat+i)+.007*sin(q*2.93+i*3);
+      const lift=.041*cos(1.34*beat+i)+.019*sin(q*1.67+i*3)+.005*cos(q*5.7+i);
+      const pad=.54*scale*min(s,w*1.12);
+      return [max(pad,min(w-pad,cx+dx+min(s,w)*drift)),top+s*(v+lift)];
     };
     const [x,y]=loc(t); const size=scale*min(s,w*1.12);
     c.save();
@@ -93,9 +104,10 @@ function butterflies(c,scene,p) {
     }
     c.globalAlpha=vis;
     c.translate(x,y);
-    const f=.16+.84*pow((1+cos(t*(6.45+i*.23)+i*5))*.5,.65);
+    const f=scene.reduced?.9:wingBeat(t,i*4.71);
     halo(c,0,0,size*.91,size*.85,['#ffbf2543','#54edff46','#ff89be45','#d8aaff44'][k]);
-    c.rotate(a+.25*sin(t*2.02+i*1.1));c.scale(size/264,size/264);
+    const prev=loc(t-.11);
+    c.rotate(a*.42+.63*Math.tanh((x-prev[0])*19/size)+.09*sin(t*2+i));c.scale(size/264,size/264);
     for(const side of [-1,1]){
       c.save();c.scale(side*(.16+f*.84),1);c.transform(1,-.22*(1-f),0,1,0,0);
       c.drawImage(wings[k],-4,-119);c.restore();
@@ -105,10 +117,17 @@ function butterflies(c,scene,p) {
   });
 }
 function makeSphere(red){
-  const c=surface(88);
+  const c=surface(176);c.scale(2,2);
   const g=c.createRadialGradient(31,21,1,44,44,42);
   const colors=red?['#ffb386','#ff4a48','#f31d35','#bd0723','#740422','#d92030']:['#fffaac','#ffea76','#ffd243','#e4a022','#ab5e0d','#f0bd54'];
   disk(c,44,44,41,gradient(g,colors));
+  c.lineCap='round';
+  c.strokeStyle='#fff8dc80';c.lineWidth=1.55;
+  c.beginPath();c.arc(44,44,37,3.39,4.73);c.stroke();
+  c.strokeStyle=red?'#ffa6c263':'#fff3a36d';c.lineWidth=3;
+  c.beginPath();c.arc(44,44,35,.29,1.36);c.stroke();
+  c.fillStyle='#fffdee99';c.beginPath();c.ellipse(26,23,7,2.8,-.61,0,TAU);c.fill();
+  disk(c,38,15,1.7,'#fffce3');
   halo(c,30,19,17,10,'#fffcdfa9');halo(c,32,20,7,5,'#fffffac0');
   return c.canvas;
 }
@@ -135,6 +154,14 @@ function winterLight(c,w,h,orbit){
   halo(c,.82*w,.44*h,.34*w,.45*h,orbit?'#7863bf32':'#486ec622');
   halo(c,.52*w,.69*h,.33*w,.36*h,orbit?'#f6ab5016':'#fbc67912');
   const span=min(w,h);
+  // Faint, distant curtains of light on either side of the focal point.
+  for(const side of [-1,1]){
+    c.save();c.translate(w*(side<0?.18:.82),h*(orbit?.39:.32));
+    c.rotate(side*.38);
+    halo(c,0,0,.19*w,.43*h,side<0?'#35c6bc1b':'#8585ef19');
+    halo(c,.025*w,0,.058*w,.36*h,side<0?'#5affcf13':'#97caff14');
+    c.restore();
+  }
   for(let i=0;i<56;i++){
     const x=rand()*w,y=rand()*h;
     if(abs(x-w*.5)<w*.18||y<h*.12)continue;
@@ -147,7 +174,7 @@ function winterLight(c,w,h,orbit){
   c.restore();
 }
 function orbitSky(w,h,cx,cy){
-  const c=surface(w*.5,h*.5);
+  const c=surface(w*.7,h*.7);
   c.scale(c.canvas.width/w,c.canvas.height/h);
   c.fillStyle='#041020';c.fillRect(0,0,w,h);
   halo(c,cx,cy,w*.61,h*.7,'#406d85dd');
@@ -292,7 +319,7 @@ function paintVisitors(c,scene){
       c.restore();continue;
     }
     const [x,y]=flight(t),fade=1-smooth((t-4.89)/.11);
-    const flap=scene.reduced?.9:.22+.78*pow(.5+.5*cos(11*t+.35*sin(4*t)),.7);
+    const flap=scene.reduced?.9:wingBeat(t,phase);
     c.save();
     for(let j=1;j<=22&&j*.031<t;j++){
       const [a,d]=flight(t-j*.031);
@@ -304,7 +331,8 @@ function paintVisitors(c,scene){
     c.globalAlpha=fade;
     halo(c,0,0,size*.88,size*.85,color+'6e');
     c.save();
-    c.rotate(scene.reduced?0:direction*.28+.42*sin(t*2.4+phase));
+    const old=flight(max(0,t-.09));
+    c.rotate(scene.reduced?0:.68*Math.tanh((x-old[0])*.12)+.11*sin(t*2+phase));
     const scale=size/264*(.55+.45*smooth(t/.14))*fade;
     c.scale(scale,scale);
     for(const side of [-1,1]){
@@ -401,8 +429,8 @@ class WinterScene {
   resize(){
     const w=this.w=this.canvas.clientWidth,h=this.h=this.canvas.clientHeight;
     if(!w||!h)return;
-    const cap=[1350000,2450000,4050000][this.tier];
-    const d=this.dpr=max(.78,min(sqrt(cap/(w*h)),[1.22,1.8,2.45][this.tier],max(this.tier===2?1.3:1,devicePixelRatio||1)));
+    const cap=[1250000,2450000,5250000][this.tier];
+    const d=this.dpr=max(.78,min(sqrt(cap/(w*h)),[1.22,1.8,2.7][this.tier],max(this.tier===2?1.5:1,devicePixelRatio||1)));
     for(const canvas of [this.canvas,this.near]){
       if(canvas.width!==Math.ceil(w*d))canvas.width=Math.ceil(w*d);
       if(canvas.height!==Math.ceil(h*d))canvas.height=Math.ceil(h*d);
@@ -432,14 +460,16 @@ class WinterScene {
   fall(c,front) {
     const {w,h,time:t}=this;
     c.save();
+    const wind=14*sin(.43*t)+6*sin(.91*t+.7);
     for(let i=0;i<this.count;i++){
       const f=this.flakes[i],z=f.depth;
       if(front!==(z>.86))continue;
-      let x=f.x*w+(sin(f.phase+t*(.33+f.v*.18))*19+6*t)*(.44+z)+this.mix*sin(this.angle+f.phase)*w*.06;
+      const drift=f.phase+t*(.45+f.v*.35);
+      let x=f.x*w+(.35+z)*(wind+sin(drift)*17+4*cos(2.12*drift+f.phase)+t*(3+f.v*4))+this.mix*sin(this.angle+f.phase)*w*.06;
       x=((x+10)%(w+20)+w+20)%(w+20)-10;
-      const y=(f.y*(h+30)+t*(13+z*32+12*f.v))%(h+30)-15;
+      const y=(f.y*(h+30)+t*(11+z*32+13*f.v)+3*sin(drift*1.4))%(h+30)-15;
       const rad=(.35+f.r*.86+z*1.22)*min(1.2,max(.8,h/840));
-      c.globalAlpha=(.44+.49*sin(f.phase+t*.66)**2)*(front?.86:1);
+      c.globalAlpha=(.51+.34*sin(drift*.81)**2)*(front?.86:1);
       if(z>.96)sprite(c,snow,x,y,rad*2.2);
       else {disk(c,x,y,rad*.79,'#f6fcff');if(z>.36)sprite(c,snow,x,y,rad*1.82)}
     }
@@ -509,13 +539,13 @@ class WinterScene {
     const crest=smooth((p-.91)/.09);
     if(crest){
       const flash=Math.exp(-(((age-5.14)/.42)**2));
-      const pulse=.91+.08*cos(t*2.1)+flash*.81;
+      const pulse=.91+.08*cos(t*2.1)+flash*.51;
       c.globalAlpha=crest;
       halo(c,x,y,s*.092*pulse,s*.094*pulse,'#ffcc4f3b');
       halo(c,x,y,s*(.10+flash*.27),s*.002,'#ffe79b94');
       for(let j=0;j<3;j++){
         c.save();c.translate(x,y);c.rotate(j*PI/3+t*.088);
-        halo(c,0,0,s*pulse*(j?.034:.055),s*.0028,'#ffe195c4');c.restore();
+        halo(c,0,0,s*pulse*(j?.034:.055),s*.0026,'#ffe19582');c.restore();
       }
       // Continue the spiral into an airy constellation at its tip.
       c.save();
@@ -534,12 +564,12 @@ class WinterScene {
           const d=R*(i%3?.077:.25);
           const xx=mix(a[0],b[0],f)+(rnd()-.5)*d;
           const yy=mix(a[1],b[1],f)+(rnd()-.5)*d;
-          c.globalAlpha=crest*(.42+.52*glint);
+          c.globalAlpha=crest*(.29+.47*glint);
           disk(c,xx,yy,max(.37,R*(.017+.033*rnd())),i%6?'#ffda78':'#d0fff8');
           if(i%3===0)sprite(c,i%9?gold:mint,xx,yy,R*(.14+.19*glint));
         }
         if(!(j%2)){
-          c.globalAlpha=crest*(.56+.39*cos(j+t*2.4));
+          c.globalAlpha=crest*(.37+.31*cos(j+t*2.4));
           sprite(c,sun,a[0],a[1],R*.4);
         }
       }
@@ -549,7 +579,7 @@ class WinterScene {
         disk(c,d*cos(a),d*sin(a),max(.4,R*rnd()*.043),'#fffac7');
       }
       c.restore();
-      sprite(c,sun,x,y,s*.026*pulse);
+      sprite(c,sun,x,y,s*.020*pulse);
     }
     c.restore();
   }
@@ -722,7 +752,7 @@ class WinterScene {
     }
     paint(over);
     for(const [x,y,r,b,q] of glare){
-      const sparkle=pow(max(0,sin(t*1.64+q*184)),10);
+      const sparkle=pow(max(0,sin(t*(1.26+q*.62)+q*184)),7);
       c.globalAlpha=b*.62;sprite(c,q<.56?gold:mint,x,y,10*r);
       if(sparkle>.08){
         c.globalAlpha=b*sparkle*.88;
@@ -875,7 +905,7 @@ class WinterScene {
     // Hòa lớp sáng thu nhỏ để tạo quầng nở mềm xung quanh điểm sáng.
     const bloom=this.bloom;
     bloom.drawImage(this.canvas,0,0,bloom.canvas.width,bloom.canvas.height);
-    c.save(); c.globalCompositeOperation='screen'; c.globalAlpha=.235-.112*k;
+    c.save(); c.globalCompositeOperation='screen'; c.globalAlpha=.193-.085*k;
     c.drawImage(bloom.canvas,0,0,w,h); c.restore();
     this.fall(fg,true);this.drawBursts(fg);paintVisitors(fg,this);
     this.onFrame?.(k);
