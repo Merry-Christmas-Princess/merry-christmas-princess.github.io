@@ -316,7 +316,8 @@ class WinterScene {
   }
   // Đuôi sáng đi cùng dây vàng, sau đó hạt bụi tách khỏi dây và rơi chậm.
   comet(c,p) {
-    const {size:s,time:t,cx,top,age}=this;
+    const {size:s,time:t,cx,top}=this;
+    const age=(this.age-.46)*5.05/2.74;
     if(!p)return;
     const glow=1-smooth((age-4.6)/1.3);
     const sample=(v)=>{
@@ -449,7 +450,7 @@ class WinterScene {
   }
   update(dt) {
     const {c,w,h,fg}=this;
-    this.age+=2*dt;
+    this.age+=dt;
     if(!this.reduced)this.time+=dt;
     if(dt>.07&&this.age>.4&&!this.reduced)this.quality=max(.59,this.quality-.031);
     if(dt<.025&&dt>0)this.quality=min(1,this.quality+.0008);
@@ -464,7 +465,7 @@ class WinterScene {
     if(this.reduced)this.mix=this.target;
     else if(this.target!==this.mix)this.mix=clip(this.mix+dir*dt/(dir>0?1.34:1.2));
     const k=this.mix;
-    const progress=this.reduced||k?1:clip(this.age/5.05);
+    const progress=this.reduced||k?1:clip((this.age-.46)/2.74);
     const p=.43*progress+.57*smooth(progress);
     fg.clearRect(0,0,w,h);c.drawImage(this.bg,0,0,w,h);
     const {size:s,cx,cy,top}=this;
@@ -476,11 +477,16 @@ class WinterScene {
     this.fall(c,false);
     if(k<.52){
       c.save();
-      c.globalAlpha=(1-smooth(k/.52))*smooth(p*12);
+      const rise=this.reduced||k?1:clip(this.age/.63);
+      c.globalAlpha=(1-smooth(k/.52))*smooth(rise*3);
       c.translate(cx,this.base);
       c.scale(s,s);
       c.fillStyle='#16355188';
       c.beginPath();c.ellipse(0,.035,.109,.014,0,0,TAU);c.fill();
+      if(rise<1){
+        const edge=.078-.205*smooth(rise);
+        c.beginPath();c.rect(-.4,edge,.8,.25);c.clip();
+      }
       // Fixed seeds hold each point in place while its brightness changes.
       const seed=randomFrom(1225),clock=this.time,fade=c.globalAlpha;
       const dust=(x,y,r,color,phase)=>{
@@ -556,7 +562,7 @@ class WinterScene {
       c.save();c.globalAlpha=smooth(k*1.5);halo(c,cx,cy,w*.52,h*.64,'#76a7a744');
       c.globalAlpha=sin(k*PI)*.5;halo(c,cx,cy,w*.65,h*.76,'#fff4b9ac');c.restore();
     }
-    this.field(c,p,k);
+    if(p>0||k>0)this.field(c,p,k);
     if(k<.46){
       c.save();c.globalAlpha=(1-smooth(k/.46))*smooth(p*10);
       this.spiral(c,p,true,true);this.spiral(c,p,true,false);this.comet(c,p);c.restore();
