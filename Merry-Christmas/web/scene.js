@@ -495,6 +495,42 @@ class WinterScene {
       }
       c.fillStyle='#d4efff';
       c.beginPath();c.ellipse(-.032,.036,.026,.006,0,0,TAU);c.ellipse(.03,.037,.023,.005,0,0,TAU);c.fill();
+      // Wrapped presents on the snow, positioned in tree-relative coordinates.
+      function present(x,y,w,h,light,deep,ribbon,shine,tilt){
+        c.save();
+        c.translate(x,y);
+        c.fillStyle='#0b203978';
+        c.beginPath();c.ellipse(0,0,w*.68,h*.108,0,0,TAU);c.fill();
+        c.rotate(tilt);c.scale(w,h);
+        const wrap=c.createLinearGradient(-.5,0,.5,0);
+        wrap.addColorStop(0,deep);wrap.addColorStop(.24,light);
+        wrap.addColorStop(.72,light);wrap.addColorStop(.74,deep);wrap.addColorStop(1,deep);
+        c.fillStyle=wrap;c.fillRect(-.47,-.87,.94,.87);
+        c.fillStyle='#fffae59c';
+        for(let j=0;j<3;j++)for(let i=0;i<5;i++)disk(c,-.37+i*.18+(j%2)*.05,-.62+j*.23,.022,'#fff5d799');
+        c.fillStyle='#27092755';c.fillRect(-.47,-.82,.94,.12);
+        c.fillStyle=wrap;c.fillRect(-.52,-1,1.04,.22);
+        c.fillStyle=shine;c.fillRect(-.52,-1,1.04,.027);
+        c.fillStyle=ribbon;c.fillRect(-.15,-1,.21,1);
+        c.fillStyle=shine;c.fillRect(-.12,-1,.053,1);
+        c.translate(-.05,-1);c.scale(1,w/h);
+        for(const side of [-1,1]){
+          c.save();c.scale(side,1);
+          c.beginPath();c.moveTo(0,0);c.bezierCurveTo(.21,-.39,.52,-.05,0,0);
+          c.lineWidth=.061;c.strokeStyle=ribbon;c.stroke();
+          c.lineWidth=.018;c.strokeStyle=shine;c.stroke();
+          c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(.12,.02,.21,.15);
+          c.strokeStyle=ribbon;c.lineWidth=.06;c.stroke();c.restore();
+        }
+        disk(c,0,-.025,.072,ribbon);disk(c,-.015,-.045,.03,shine);
+        c.restore();
+      }
+      present(-.147,.033,.087,.07,'#ee3848','#901134','#ffbf45','#fff6bd',-.06);
+      present(-.222,.043,.062,.045,'#62d5fa','#2258b6','#fff1ca','#ffffff',.08);
+      present(-.091,.052,.058,.049,'#4fd9ab','#086d61','#ffdf7b','#fff9d4',.06);
+      present(.128,.031,.068,.079,'#a684f4','#5535a1','#ffdf76','#fff6cb',.04);
+      present(.21,.042,.086,.056,'#ffb638','#c25516','#eb264a','#ffaaaa',-.04);
+      present(.081,.051,.052,.041,'#ff7286','#b22347','#ffe4a0','#ffffff',-.08);
       c.restore();
     }
     if(k<.52){
