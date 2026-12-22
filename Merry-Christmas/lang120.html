@@ -903,15 +903,28 @@ function village(c,w,h,g,t){
    paint('M-7 -10L-5 -22Q-1 -25 4 -22L7 -10Z',gradient(c.createLinearGradient(-6,0,7,0),['#151b3580','#ffffff17','#ffcf7461']));
    stroke('M1 -21V-10','#43193088',.75);
    for(let j=0;j<3;j++)disk(c,2,-18+j*3,.68,amber);
+   const faceDir=i===1?1:-1,feel=seated?Math.max(0,-arm):0;
+   c.save();
+   if(seated){c.scale(faceDir,1);c.translate(0,-22);c.rotate(.22*feel+.07*Math.max(0,arm));c.translate(0,22)}
    disk(c,0,-28,5.8,'#412936');disk(c,1,-27,5,'#f1b78e');
-   for(let s of [-1,1])disk(c,1+s*2,-27,.62,timber);
+   for(let s of [-1,1]){
+    if(feel>.52)stroke('M'+(s*2)+' -27q1 -1.5 2 0',timber,.75);
+    else disk(c,1+s*2,-27,.62,timber)
+   }
+   if(feel){c.save();c.globalAlpha*=feel;disk(c,3.9,-25.6,1.65,'#f25e66');disk(c,-2,-25.6,1.5,'#ef6961');c.restore()}
    disk(c,-2.4,-25.8,1,'#e58978');disk(c,4.4,-25.8,.85,'#e58978');
-   stroke('M0 -24.8Q1 -23.7 2 -24.8',timber,.48);
+   stroke(feel>.45?'M-1 -25Q1 -22.5 3 -25':'M0 -24.8Q1 -23.7 2 -24.8',timber,.55);
    paint('M-6 -29Q-5 -38 2 -36Q6 -35 6 -29Z',coat);
    for(let j=-4;j<5;j+=2)stroke('M'+j+' -30l.5 -3','#fff5dc65',.67);
-   stroke('M-6 -29H6',snow,2);disk(c,1,-36,2.2,snow);
+   stroke('M-6 -29H6',snow,2);disk(c,1,-36,2.2,snow);c.restore();
    stroke('M-5 -23Q1 -20 5 -23M-2 -22L-4 -15',scarf,2.4);
    for(let s of [-1,1]){
+    if(seated){
+     const reach=s===faceDir?Math.max(0,arm):0;
+     const X=s*(6+reach*((small?8:11.5)-6)),Y=-14-reach*(11.6+.55*sin(t*9)+(i===4?1.5:0));
+     stroke('M'+s*4+' -21Q'+s*8+' '+(-15-5*reach)+' '+X+' '+Y,coat,3.4);
+     disk(c,X,Y,2.05,scarf);disk(c,X-s,Y-1.1,.91,scarf);continue
+    }
     const a=s*(7+arm*2)-walk*2,b=-14-arm*13;
     stroke('M'+s*4+' -21L'+a+' '+b,coat,3.3);disk(c,a,b,1.9,scarf)
    }
@@ -931,7 +944,10 @@ function village(c,w,h,g,t){
     box(-21,-16,42,5,'#683d36');box(-21,-17,42,1.8,snow);box(-21,-9,42,3,timber);
     for(let a of [-17,16])box(a,-15,2.6,15,timber)
   });
-  figure(benchX-11*U,benchY,U*.82,1,0,0,true);figure(benchX+11*U,benchY,U*.79,4,0,0,true)
+  const turn=t%11,local=turn%5.5;
+  const gesture=smooth(clip((local-1.1)/.85))*smooth(clip((3.65-local)/.8));
+  const seatedGuest=(left,a)=>figure(benchX+(left?-11:11)*U,benchY,U*(left?.82:.79),left?1:4,0,a,true);
+  seatedGuest(turn>=5.5,-gesture);seatedGuest(turn<5.5,gesture)
  }
  c.restore()
 }
