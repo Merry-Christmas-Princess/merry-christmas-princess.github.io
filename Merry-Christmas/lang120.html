@@ -648,6 +648,15 @@ function village(c,w,h,g,t){
   cottage(at(left?.045:.064),g-5*U,(left?1.42:1.26)*U,left?1:0);
   if(still)inn(at(left?.139:.141),g+U,U*(left?1.1:1.03),left?0:1);
   if(!still)continue;
+  for(const a of [.05,.141,.212]){
+   const x=at(a),y=g+U*(a>.2?-14:a>.1?2:-4);
+   halo(c,x,y,55*U,5*U,'#05152ccc');
+   for(let j=-1;j<=1;j++){
+    const X=x+j*21*U;
+    halo(c,X,y+5*U,17*U,10*U,'#ffb15f66');
+    halo(c,X,y+11*U,9*U,18*U,'#ffc87524')
+   }
+  }
   place(at(.017),g+36*U,U,()=>{
    c.scale(-side,1);for(let j=0;j<6;j++){
     box(j*15,-17,3,17,timber);box(j*15-1,-18,5,2,snow)
@@ -1274,7 +1283,7 @@ class WinterScene {
     this.top=this.base-this.size;
     const ground=this.base-.043*this.size;
     // The fixed scenery keeps its own resolution even when particles scale down.
-    const detail=min(2.2,max(1.25,devicePixelRatio||1),sqrt(3450000/(w*h)));
+    const detail=min(2.55,max(1.62,devicePixelRatio||1),sqrt(4400000/(w*h)));
     const key=[w,h,detail,ground].join('/');
     if(this.landscapeKey!==key){
       this.landscapeKey=key;this.ground=ground;
