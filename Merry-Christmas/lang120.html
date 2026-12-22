@@ -323,7 +323,7 @@ function winterFox(c,x,y,sz,scene){
  line('M-30 1Q-23 3 -14 2M8 2Q17 0 24 1','#deeffbaa',1.15);
  c.restore()
 }
-function snowFriends(c,w,h,g,scene){
+function snowFriends(c,w,h,g,scene,byForest=false){
   function friend(x,y,size,k){
     c.save();c.translate(x,y);c.scale(size/110,size/110);
     if(k===1)c.scale(-1,1);
@@ -383,6 +383,11 @@ function snowFriends(c,w,h,g,scene){
     c.restore();
   }
   const z=min(w*.113,h*.137);
+  if(byForest){
+   c.save();c.globalAlpha*=.97;
+   friend(w*.711,g+.011*h,z*.38,0);
+   c.restore();return
+  }
   if(scene){
     const x=w*(w<h?.172:.777),y=min(h-7,g+h*(w<h?.14:.103)),sz=min(w*.194,h*.178);
     winterFox(c,x,y,sz,scene);
@@ -399,7 +404,6 @@ function snowFriends(c,w,h,g,scene){
   c.save();c.globalAlpha=.97;
   friend(w*.284,g+.013*h,z*.4,1);
   friend(w*.314,g+.016*h,z*.31,2);
-  friend(w*.711,g+.011*h,z*.38,0);
   c.restore();
   c.save();c.globalAlpha=1;
   friend(w*.091,g+.036*h,z*.56,0);
@@ -908,14 +912,22 @@ function village(c,w,h,g,t){
  if(!still)for(let j=0;j<2;j++){
   const time=t-j*1.5,phase=time*.26,dir=sin(phase),p=Math.max(-1,Math.min(1,cos(phase)*1.14));
   const speed=Math.min(1,Math.max(0,(Math.abs(dir)-.47)*3)),step=time*5.2;
-  place(w*(small?.73:.675)+U*(p*40+j*29),g-U*(13-j*6+3*p),U*(j?.56:.77),()=>{
-   c.scale(Math.tanh(13*dir),1);
+  const limit=w*.711-34*U,trail=Math.min(33*U,.021*w);
+  place(limit-(1-j)*29*U-(1-p)*trail,g-U*(19-j*7+3*p),U*(j?.56:.77),()=>{
+   c.scale((dir<0?-1:1)*(.72+.28*Math.min(1,Math.abs(dir)*6)),1);
    halo(c,0,1,24,3,'#17304799');
    for(const [i,a] of [-9,-5,7,11].entries()){
     const q=step+(i===0||i===3?0:PI),dx=sin(q)*5*speed,lift=Math.max(0,cos(q))*4*speed;
     stroke('M'+a+' -16l'+(dx*.36+(a>0?-2:1))+' 8L'+(a+dx)+' '+(-lift),'#492f30',2)
    }
    c.translate(0,-Math.abs(sin(step))*speed*1.25);
+   c.save();c.translate(11,-20);
+   c.rotate(.24+.16*sin(4*time)+.4*Math.pow(Math.max(0,cos(time*2.1)),8));
+   {
+    paint('M-1 -1Q4 -5 10 -4Q9 2 1 3Z','#8b5c3e');
+    paint('M2 1Q6 -1 10 -4Q10 2 3 3Z','#fff2d3');
+   }
+   c.restore();
    oval(0,-18,14,6.7,.06,'#79513c');oval(10,-17,3,4,0,'#edd3a8');
    c.translate(-8,-18);c.rotate(-.10-.09*sin(step)*speed-1.67*(1-speed)*Math.abs(dir)*2.1);c.translate(8,18);
    stroke('M-8 -18L-14 -30','#906446',7);oval(-17,-31,7,4,-.3,'#956448');
@@ -1421,6 +1433,7 @@ function glade(c,scene){
   }
   c.globalAlpha=alpha;
   village(c,w,h,g,t);
+  snowFriends(c,w,h,g,null,true);
 
 
 
