@@ -1905,7 +1905,7 @@ proto.update=function(dt){
  cut.constant=reveal*13.4;
  tree.rotation.y=this.time*.245;star.visible=shine.visible=reveal>.9;
  star.rotation.y=.42*sin(this.time);shine.material.opacity=.86+.14*sin(this.time*3);
- sparks.material.opacity=.84+.12*cos(this.time*1.55);warm.intensity=6*reveal;
+ sparks.material.opacity=.48+.12*cos(this.time*1.55);warm.intensity=6*reveal;
  people.forEach(({root,limbs,z},i)=>{
  const p=this.time*3.5+i;
  root.position.z=z+1.12*sin(p*.27);root.position.y=.021+.012*cos(p*2);
@@ -1913,6 +1913,26 @@ proto.update=function(dt){
  });
  renderer.render(scene,cam);
  c.clearRect(0,0,w,h);fg.clearRect(0,0,w,h);
+ 
+ if(reveal>0){
+   const m=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(tree.matrixWorld).elements;
+   const tones=['#afffee','#47e5c2','#92eedc','#ffeb9b','#6ae6e9'];
+   c.save();c.globalCompositeOperation='lighter';
+   const step=density<.8?3:2,unit=min(h/650,w/405);
+   for(let i=0;i<particles.length;i+=step){
+     const x=pos[3*i],y=pos[3*i+1],z=pos[3*i+2];
+     if(y>cut.constant)break;
+     const v=m[3]*x+m[7]*y+m[11]*z+m[15];
+     if(v>end+.2)continue;
+     const sx=w*.5*(1+(m[0]*x+m[4]*y+m[8]*z+m[12])/v);
+     const sy=h*.5*(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/v);
+     const f=.61+.36*sin(particles[i].ph+elapsed*2.26);
+     const r=unit*(.77+particles[i].key*1.73)*f;
+     c.globalAlpha=f*.91;c.fillStyle=tones[i%5];c.fillRect(sx,sy,r,r);
+     if(i%11===0){c.globalAlpha=f*.48;c.drawImage(canvas,sx-5*r,sy-5*r,10*r,10*r)}
+   }
+   c.restore();
+ }
  this.pal.hidden=finish<.95;
  const button=D('openTree');button.style.top=(w<h?.25:.21)*h+'px';button.style.height=(w<h?.55:.77)*h+'px';button.style.width=min(w*.8,h*.56)+'px';D('openTree').hidden=this.age<.6;D('title').style.opacity=finish;
  moonFlight(this.moonCtx,this);
