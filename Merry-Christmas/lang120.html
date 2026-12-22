@@ -227,13 +227,15 @@ function winterFox(c,x,y,sz,scene){
  const p=(q-1.18)/4.84,r=.14;
  const travel=p<=0?0:p>=1?1:(p<r?p*p/(2*r):p>1-r?1-r-(1-p)*(1-p)/(2*r):p-r/2)/(1-r);
  const a=TAU*travel,f=cos(a),step=6*a,breath=sin(2.45*t);
- const X=x-sz*.34*sin(a),Y=y+sz*.069*(f-1),K=sz*.0065*(.95+.05*f);
+ const X=x-sz*.34*sin(a),Y=y+sz*(.069*(f-1)+.013*(1-up)),K=sz*.0065*(.95+.05*f);
  scene.foxX=X;scene.foxY=Y;
  const oval=(u,v,w,h,b,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(u,v,w,h,b,0,TAU);c.fill()};
  const line=(d,col,n)=>{c.strokeStyle=col;c.lineWidth=n;c.stroke(new Path2D(d))};
  const fill=(d,col)=>{c.fillStyle=col;c.fill(new Path2D(d))};
  c.save();c.translate(x,y);c.scale(sz*.0065,sz*.0065);
- halo(c,0,0,44,8,'#8cc1e480');oval(0,0,31,4,0,'#4c759689');c.restore();
+ halo(c,0,0,45,9,'#82abc549');
+ oval(0,0,34,6,0,gradient(c.createLinearGradient(0,-6,0,6),['#233d59','#0b1d36','#577998']));
+ line('M-34 0Q-29 -7 -10 -6M14 -5Q29 -5 34 0','#94b8d582',1.3);c.restore();
  c.save();c.translate(X,Y);c.scale(K,K);c.lineCap='round';
  halo(c,0,-1,36,6,'#021124ca');
  const bob=1.2*run*cos(step*2)+.56*breath;
@@ -296,6 +298,10 @@ function winterFox(c,x,y,sz,scene){
   const z=(q*2.05+i*.337)%1;
   disk(c,-22+z*(12+i*1.3),-1-(6+i%5)*4*z*(1-z),dig*(1-z)*1.65,'#f1fbff')
  }
+ c.restore();
+ c.save();c.translate(x,y);c.scale(sz*.0065,sz*.0065);
+ fill('M-35 0Q-25 3 -13 2Q2 4 15 1Q26 2 34 -1Q27 8 2 8Q-28 7 -35 0Z',gradient(c.createLinearGradient(0,1,0,8),['#b3d5e8cd','#789aba93','#4e719100']));
+ line('M-30 1Q-23 3 -14 2M8 2Q17 0 24 1','#deeffbaa',1.15);
  c.restore()
 }
 function snowFriends(c,w,h,g,scene){
@@ -703,7 +709,7 @@ function village(c,w,h,g,t){
    pane(0,-34,8,15)
   });
   halo(c,w*.5,g-U*28,w*.72,U*48,'#9accf422');
-  const px=p=>w*(.13+.265*p+.018*sin(p*6.28)),py=p=>g+U*(43+14*p+6*sin(p*PI));
+  const px=p=>w*(.178+.217*p+.018*sin(p*6.28)),py=p=>g+U*(43+14*p+6*sin(p*PI));
   for(let n=0;n<3;n++){
    c.beginPath();for(let i=0;i<=50;i++)c.lineTo(px(i/50),py(i/50));
    c.strokeStyle=['#b7dcff11','#badfff12','#97bde519'][n];c.lineWidth=U*(19-n*5);c.stroke()
@@ -754,7 +760,7 @@ function village(c,w,h,g,t){
   }
 
   if(still){
-   birch(at(left?.182:.14),g-5*U,U*(left?.87:.95),left?518:702);
+   if(!left)birch(at(.14),g-5*U,U*.95,702);
   }
   if(left)cottage(at(.041),g-6*U,1.27*U,1);else cottage(at(.202),g-13*U,.94*U,2);
   if(still){if(left)inn(at(.13),g+U,U*1.14,0);else lodge(at(.076),g+2*U,U*1.17)}
@@ -803,14 +809,25 @@ function village(c,w,h,g,t){
   }
  }
  function cafe(){
-  if(still)place(w*.13,g+U,U*1.14,()=>{
-   box(-21,-37,42,11,'#c99453');box(-20,-36,40,9,'#492622');
-   c.fillStyle='#ffe0a2';c.font='bold 7px Georgia';c.textAlign='center';c.fillText('CACAO',0,-29);
-   box(13,-7,25,3,'#56301d');
-   for(let a of [17,26]){box(a,-12,6,5,'#fff0cd');stroke('M'+(a+6)+' -11q5 2 0 3',snow,1)}
+  const kiosk=w*.178;
+  place(kiosk,g+U*33,U*.91,()=>{
+   if(!still){steam(13,-30,.4);return}
+   halo(c,0,0,43,9,'#051630c9');halo(c,0,-4,36,18,'#ffb44566');
+   box(-26,-43,52,41,'#472c31');
+   box(-23,-36,46,18,gradient(c.createLinearGradient(0,-36,0,-18),['#7b3923','#ffbd60']));
+   box(-25,-18,50,16,'#853b2c');
+   for(let i=-22;i<24;i+=6)box(i,-17,1,14,'#582d26');
+   box(-29,-21,58,4,timber);box(-29,-21,58,1.3,amber);
+   for(let a of [-19,-10,-1]){box(a,-27,5,6,'#ffefd1');stroke('M'+(a+5)+' -26q5 2 0 4',snow,1)}
+   box(9,-30,9,9,'#ae5022');box(8,-31,11,2,amber);
+   paint('M-31 -40L-22 -53H20L31 -40Z','#82303a');
+   stroke('M-31 -41L-22 -54H20L31 -41',snow,3);
+   box(-29,-42,58,4,'#214c40');
+   box(-18,-45,36,11,'#502829');c.fillStyle='#ffe5ab';c.font='bold 8px Georgia';c.textAlign='center';c.fillText('CACAO',0,-37);
+   for(let a of [-26,-21,21,26]){halo(c,a,-39,6,6,'#ffbf4f99');disk(c,a,-39,1.4,'#fff1bf')}
+   stroke('M-28 -2Q-16 -4 -9 -2M12 -2H28',snow,2)
   });
-  else place(w*.13,g+U,U*1.14,()=>steam(29,-13,.4));
-  place(w*.227-31*U,g+U*48,U,()=>{
+  place(Math.max(w*.23,kiosk+63*U)-31*U,g+U*48,U,()=>{
    if(still){
     halo(c,31,0,45,9,'#06142adb');halo(c,30,-9,33,18,'#ffc45744');
     for(let a of [10,52]){box(a-7,-13,14,3,'#67362f');box(a-5,-10,2,10,timber);box(a+4,-10,2,10,timber)}
