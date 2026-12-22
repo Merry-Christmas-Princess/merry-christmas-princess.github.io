@@ -236,7 +236,7 @@ function winterFox(c,x,y,sz,scene){
  halo(c,0,0,45,9,'#82abc549');
  oval(0,0,34,6,0,gradient(c.createLinearGradient(0,-6,0,6),['#233d59','#0b1d36','#577998']));
  line('M-34 0Q-29 -7 -10 -6M14 -5Q29 -5 34 0','#94b8d582',1.3);c.restore();
- c.save();c.translate(X,Y);c.scale(K,K);c.lineCap='round';
+ c.save();c.beginPath();c.rect(x-sz,y-sz,2*sz,sz*1.014);c.clip();c.translate(X,Y);c.scale(K,K);c.lineCap='round';
  halo(c,0,-1,36,6,'#021124ca');
  const bob=1.2*run*cos(step*2)+.56*breath;
  const h=-10-12*up+bob;
@@ -246,14 +246,14 @@ function winterFox(c,x,y,sz,scene){
  const tail=()=>{
   const tx=14*f,ty=h+2-4*side;
   const sway=up*(2.4*sin(t*3-.7)+run*2.8*sin(step*.5-.9));
-  const ex=tx+f*(26-68*curl)+side*5,ey=ty+6+sway+7*sin(PI*curl)-6*side;
-  const d='M'+tx+' '+ty+' C'+(tx+f*18)+' '+(ty+4)+' '+(ex+f*(22*curl-9))+' '+(ey+9*curl+2)+' '+ex+' '+ey;
+  const ex=tx+f*(26-68*curl)+side*5,ey=ty+6-5.4*curl+sway+5*sin(PI*curl)-6*side;
+  const d='M'+tx+' '+ty+' C'+(tx+f*18)+' '+(ty+4)+' '+(ex+f*(22*curl-9))+' '+(ey+2*curl+2)+' '+ex+' '+ey;
   const curve=new Path2D(d);
   c.strokeStyle='#ab4520';c.lineWidth=9;c.stroke(curve);
   for(let j=0;j<=24;j++){
    const z=j/24,v=1-z;
    const xx=v*v*v*tx+3*v*v*z*(tx+18*f)+3*v*z*z*(ex+f*(22*curl-9))+z*z*z*ex;
-   const yy=v*v*v*ty+3*v*v*z*(ty+4)+3*v*z*z*(ey+9*curl+2)+z*z*z*ey;
+   const yy=v*v*v*ty+3*v*v*z*(ty+4)+3*v*z*z*(ey+2*curl+2)+z*z*z*ey;
    const r=4.1+3.45*sin(PI*z);
    oval(xx,yy,r,r*.93,0,j>18?'#ffe8c4':'#e46b26');
    oval(xx,yy-r*.36,r*.87,r*.53,0,j>18?'#fff6df':'#fa983d')
@@ -343,7 +343,7 @@ function winterFox(c,x,y,sz,scene){
   line('M-10 -4Q-6 -9 -2 -8Q2 -12 6 -8','#e9f8ff',1.45);
   c.restore()
  }
- fill('M-35 0Q-28 -2 -19 -1Q-12 1 -4 -1Q6 -3 16 -2Q26 -4 34 -1Q27 8 2 8Q-28 7 -35 0Z',gradient(c.createLinearGradient(0,-2,0,8),['#c3deeeff','#86acc9db','#4e719100']));
+ fill('M-35 0Q-28 -2 -19 -1Q-12 1 -4 -1Q6 -3 16 -2Q26 -4 34 -1Q27 5 2 5Q-28 5 -35 0Z',gradient(c.createLinearGradient(0,-2,0,5),['#c3deeeff','#86acc9db','#4e719100']));
  line('M-30 -1Q-23 -2 -15 0M7 -2Q17 -2 24 -3','#deeffbaa',1.15);
  c.restore()
 }
