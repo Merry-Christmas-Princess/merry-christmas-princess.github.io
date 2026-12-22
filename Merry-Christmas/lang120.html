@@ -682,11 +682,8 @@ function village(c,w,h,g,t){
   c.save();
   for(let i=0;i<24;i++){
    const a=i/23+(rnd()-.5)*.017,d=Math.abs(a-.5);
-   if(d<.135)continue;
-   const fade=Math.max(0,Math.min(1,(.24-d)/.105));
-   c.save();c.globalAlpha*=.92-.68*fade;
-   if(fade>.05)c.filter='blur('+(1.36*fade*U*c.getTransform().a)+'px)';
-   cottage(w*a,ridge(a)+U*(rnd()*7-1),U*(.31+.23*rnd()),i,true);c.restore()
+   if(d<(small?.235:.185))continue;
+   cottage(w*a,ridge(a)+U*(rnd()*7-1),U*(.31+.23*rnd()),i,true)
   }
   c.restore();
   place(w*(small?.79:.825),g-31*U,U,()=>{
@@ -703,6 +700,11 @@ function village(c,w,h,g,t){
   const left=side<0,at=a=>w*(left?a:1-a);
   if(still){
    if(left)inn(at(.217),g-13*U,U*.91,1);
+   else{
+    cottage(at(.035),g-29*U,U*1.04,3);
+    inn(at(.139),g-16*U,U*.82,0);
+    if(!small)cottage(at(.268),g-12*U,U*.82,1);
+   }
    if(!small&&left)cottage(at(.279),g-22*U,.59*U,1);
   }
 
