@@ -1,13 +1,25 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Làng tuyết · Thanh Trúc</title>
 <style>
-body{margin:0;background:#06142b;color:#fff4cc;overflow:hidden}canvas{width:100%;height:100%;position:fixed;inset:0}#wish{position:fixed;left:4%;top:28%;width:33%;text-align:center;font:italic clamp(17px,2.6vw,52px) Georgia,serif;text-shadow:0 2px 7px #071832,0 0 21px #ffbb54;opacity:0;transition:opacity 1.5s,transform 2s;transform:translateY(15px)}#wish.show{opacity:1;transform:none}b{display:block;font-size:1.22em;line-height:1.45}button{position:fixed;bottom:16px;right:16px;border:1px solid #fffb;background:#071a32aa;border-radius:50%;width:42px;height:42px;color:white;font-size:19px;cursor:pointer}#again{right:68px}@media(max-aspect-ratio:1/1){#wish{width:85%;left:7%;top:7%;font-size:clamp(19px,5vw,36px)}}
-</style><canvas id="view"></canvas><div id="wish">Quà Noel cho <b>Thanh Trúc nhá :))</b></div>
-<audio id="music" loop src="./Merry-Christmas/nhac/noel.mp3"></audio><button id="again" aria-label="Xem lại">↻</button><button id="sound" aria-label="Bật nhạc">♫</button>
+body{margin:0;background:#06142b;color:#fff4cc;overflow:hidden}canvas{width:100%;height:100%;position:fixed;inset:0}button{position:fixed;bottom:16px;right:16px;border:1px solid #fffb;background:#071a32aa;border-radius:50%;width:42px;height:42px;color:white;font-size:19px;cursor:pointer}
+</style><canvas id="view"></canvas><iframe title="Thiệp Giáng sinh" id="card" hidden style="border:0;position:fixed;inset:0;width:100%;height:100%;background:#07182d;opacity:0;transition:opacity 1.85s ease;pointer-events:none"></iframe>
+<button id="again" aria-label="Xem lại">↻</button>
 <script>
-const $=id=>document.getElementById(id),c=$('view').getContext('2d'),song=$('music'),{sin,cos,PI,min,max,abs}=Math;
-song.volume=.45;$('sound').onclick=()=>song.paused?song.play():song.pause();
-song.onplay=()=>{$('sound').textContent='Ⅱ';$('sound').ariaLabel='Tạm dừng nhạc'};
-song.onpause=()=>{$('sound').textContent='♫';$('sound').ariaLabel='Bật nhạc'};
+const $=id=>document.getElementById(id),c=$('view').getContext('2d'),{sin,cos,PI,min,max,abs}=Math;
+let joining=false,done=false;
+function join(){
+ joining=true;
+ const card=$('card');card.hidden=false;
+ card.onload=()=>{
+   if(!card.contentDocument?.getElementById('openTree')){location.replace('./Merry-Christmas/?v=truc109');return}
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     card.style.opacity='1';
+     setTimeout(()=>{
+       done=true;card.style.pointerEvents='auto';$('view').remove();$('again').remove();onresize=null;
+     },1900)
+   }))
+ };
+ card.src='./Merry-Christmas/?v=truc109';
+}
 let W,H,F,X,Y,Z,horizon,seed=42,t=0,last=0,dpr=1,sky,scale=1;
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),clamp=x=>min(1,max(0,x)),ease=x=>(x=clamp(x),x*x*(3-2*x)),tau=PI*2;
 function oval(x,y,r,col,h=r){c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,h,0,0,tau);c.fill()}
@@ -18,7 +30,7 @@ function resize(){
  W=innerWidth;H=innerHeight;dpr=min(devicePixelRatio||1,1.65,Math.sqrt(1850000/(W*H)))*scale;
  c.canvas.width=W*dpr;c.canvas.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);c.lineJoin=c.lineCap='round';
  F=min(H*1.04,W*1.18);sky=c.createLinearGradient(0,0,0,H*.8);
- ['#030d26','#102d52','#386585','#b7cddb'].forEach((x,i)=>sky.addColorStop(i/3,x))
+ ['#030d26','#102d52','#386585','#7298b8'].forEach((x,i)=>sky.addColorStop(i/3,x))
 }
 onresize=resize;resize();
 const P=(x,y,z)=>{let k=F/max(.1,Z-z);return [W*.5+(x-X)*k,horizon+(Y-y)*k,k]};
@@ -95,7 +107,7 @@ const ornaments=Array.from({length:500},(_,i)=>{
  return [r*cos(a),1.12+u*10.34,r*sin(a),i]
 }).sort((a,b)=>a[2]-b[2]);
 function tree(){
- const lit=clamp((t-8.5)/3.1);
+ const lit=clamp((t-7.85)/3.1);
  local(0,0,0,()=>{oval(0,0,4.5,'#3e567a88',.71);glow(0,0,6,'#f8be5377',1.4);c.fillStyle=wood;c.fillRect(-.44,-2,.88,2)});
  for(let j=0;j<10;j++){
  let r=3.74-j*.344,y=.95+j*1.04;
@@ -120,29 +132,30 @@ add(0,0,tree);
 scene.sort((a,b)=>a.z-b.z||abs(b.x)-abs(a.x));
 const stars=Array.from({length:460},()=>[rand(),rand(),rand()]);
 function draw(){
- let p=clamp(t/8.55),end=max(16,F/(W*.56)),u=ease((p-.55)/.45);
+ let p=clamp(t/8.55),end=max(19,F/(W*.56)),u=ease((p-.55)/.45);
  Z=end+(65-end)*(1-p)*(1-p*.47);X=1.38*sin(p*PI*3)*(1-p);
  Y=3.65+8.9*(1-ease(p*3.3))-.92*sin(p*PI);
- horizon=H*(.31+.18*ease(p*3.1)+.157*u);
+ horizon=H*(.31+.18*ease(p*3.1)+.166*u);
  c.fillStyle=sky;c.fillRect(0,0,W,H);
  for(let [x,y,r] of stars){c.globalAlpha=.56+.41*sin(t+r*57);oval(W*x,horizon*y,r*1.3,'#fff7d5')}c.globalAlpha=1;
  let moon=min(W,H)*.047;glow(W*.79,H*.17,moon*3.9,'#aedffd91');oval(W*.79,H*.17,moon,'#fff6d8');
- for(let i=-2;i<14;i++){let x=W*(i*.103)-X*3,h=horizon-H*(.12+.16*abs(sin(i*42)));poly([x-W*.19,horizon,x,h,x+W*.18,horizon],i%2?'#416487':'#345375');poly([x-W*.054,h+(horizon-h)*.28,x,h,x+W*.065,h+.36*(horizon-h),x,h+(horizon-h)*.16],'#96b3d1')}
- let g=c.createLinearGradient(0,horizon,0,H);g.addColorStop(0,'#587999');g.addColorStop(1,'#c0d7eb');c.fillStyle=g;c.fillRect(0,horizon,W,H);
- face([[-3,0,0],[3,0,0],[3,0,Z-.1],[-3,0,Z-.1]],'#a1bad8');
+ for(let i=-2;i<14;i++){let x=W*(i*.103)-X*3,h=horizon-H*(.12+.16*abs(sin(i*42)));poly([x-W*.19,horizon,x,h,x+W*.18,horizon],i%2?'#233e5d':'#1a3453');poly([x-W*.054,h+(horizon-h)*.28,x,h,x+W*.065,h+.36*(horizon-h),x,h+(horizon-h)*.16],'#6f92ae')}
+ let g=c.createLinearGradient(0,horizon,0,H);g.addColorStop(0,'#587999');g.addColorStop(1,'#769ab8');c.fillStyle=g;c.fillRect(0,horizon,W,H);
+ face([[-3,0,0],[3,0,0],[3,0,Z-.1],[-3,0,Z-.1]],'#849fbf');
  for(let o of scene){if(o.z>=Z-.25||abs(o.x-X)-5>(Z-o.z+4)*W/(2*F))continue;o.fn()}
  for(let [x,y,r] of stars){
  let a=((x*W+sin(t+y*78)*12+t*5)%W),b=(y*H+t*(13+35*r)+p*H*r)%H;
  oval(a,b,.38+1.48*r,'#f6fcffbb')
  }
- $('wish').classList.toggle('show',t>11.8);
+ if(t>=7.7&&!joining)join();
 }
 let avg=18;
 function tick(now){
+ if(done)return;
  requestAnimationFrame(tick);let dt=now-last;if(dt<15||document.hidden)return;
  last=now;t+=min(.1,dt*.001);avg=.96*avg+.04*dt;
  if(avg>39&&scale>.71){scale*=.84;resize();avg=19}
  draw()
 }
-$('again').onclick=()=>{t=0;last=performance.now()};document.onvisibilitychange=()=>last=performance.now();requestAnimationFrame(tick)
+$('again').onclick=()=>{if(!joining){t=0;last=performance.now()}};document.onvisibilitychange=()=>last=performance.now();requestAnimationFrame(tick)
 </script></html>
