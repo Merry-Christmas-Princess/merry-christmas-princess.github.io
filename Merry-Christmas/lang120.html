@@ -422,7 +422,7 @@ function snowFriends(c,w,h,g,scene,byForest=false){
    c.restore();return
   }
   if(scene){
-    const x=w*(w<h?.172:.742),y=min(h-7,g+h*(w<h?.14:.103)),sz=min(w*.194,h*.178);
+    const x=w*(w<h?.172:.742),y=min(h-7,g+h*(w<h?.14:.089)),sz=min(w*.194,h*.178);
     winterFox(c,x,y,sz,scene);
     if(!scene.target){
       const side=x>w*.5?-1:1;
@@ -837,6 +837,7 @@ function village(c,w,h,g,t){
    }
    box(0,-13,78,2,timber);box(0,-7,78,2,timber);box(0,-14,78,1,snow);for(let i=0;i<5;i++)oval(7+i*15,-14,7,1.2+.72*sin(i*4+side),0,snow)
   });
+  if(!left)snowFriends(c,w,h,g);
   for(const a of [.105,left?.259:.239])place(at(a),g+U*(a>.2?10:40),U*(a>.2?.64:1),()=>{
    halo(c,0,0,44,9,'#ffc05b65');box(-1.6,-58,3.2,58,timber);box(-3,-11,6,11,timber);
    paint('M-7 -71H7L5 -56H-5Z','#ffe299');stroke('M-7 -71H7L5 -56H-5ZM0 -71V-56',timber,1.45);
@@ -887,10 +888,7 @@ function village(c,w,h,g,t){
   })
  }
  function cafe(){
-  const kiosk=w*.178,ct=t%16;
-  const easeCup=(a,b)=>smooth(clip((ct-a)/(b-a)));
-  const offer=easeCup(4,5.3)-easeCup(5.8,6.9),visit=easeCup(2,4.8)-easeCup(7.4,10.2);
-  const take=easeCup(5.45,6.3),distance=(Math.max(w*.23,kiosk+63*U)-kiosk)/U-21;
+  const kiosk=w*.178;
   place(kiosk,g+U*33,U*1.045,()=>{
    if(!still){
     const p=Math.pow(Math.max(0,cos(t*.95)),2),b=.55*sin(t*2)+p;
@@ -914,10 +912,6 @@ function village(c,w,h,g,t){
      disk(c,-6,-1,1.8,'#ffce9c')
     });
     if(p>.68)stroke('M'+(14-3*p-8*cos(.77*p)-5*sin(.77*p))+' '+(-25-6*p+8*sin(.77*p)-5*cos(.77*p))+'L2 -26','#612f1c',1.35);
-    if(offer>0){
-     stroke('M-1 -28Q5 -19 '+(6+12*offer)+' '+(-23-2*offer),'#166552',4);
-     if(ct<5.45){box(3+12*offer,-27-2*offer,6,6,'#fffae7');steam(6+12*offer,-29,.2)}
-    }
     steam(2,-27,.4);return
    }
    halo(c,0,0,43,9,'#051630c9');halo(c,0,-4,36,18,'#ffb44566');
@@ -942,19 +936,19 @@ function village(c,w,h,g,t){
     box(29,-16,4,16,timber);box(18,-18,26,3,'#a7603a');box(19,-18,24,1,amber)
    }else{
     
-    for(let s of [-1,1])place(31-s*21-(s>0?visit*(distance-30):0),s>0?-visit*13:0,1,()=>{
+    for(let s of [-1,1])place(31-s*21,0,1,()=>{
      c.scale(s,1);
      const sip=pow(Math.max(0,cos(t*1.12+s*1.7)),4),coat=s<0?'#226462':'#a53745';
      stroke('M0 -12H8L10 -2H13',timber,4);
      paint('M-7 -12L-5 -25Q0 -29 5 -24L7 -12Z',coat);
-     c.save();if(s>0){c.translate(0,-24);c.rotate(-.24*(easeCup(3,4)-easeCup(7,8))-.27*Math.pow(sin(PI*clip((ct-6.2)/.93)),2));c.translate(0,24)}
+     c.save();c.translate(0,-24);c.rotate(-.12*sip);c.translate(0,24);
      disk(c,0,-30,6,'#3b2330');disk(c,2,-30,5,'#f0b78d');
      disk(c,5,-30,.8,timber);disk(c,0,-36,5.6,coat);
      stroke('M-6 -33H6',snow,2);disk(c,-1,-41,2.1,snow);c.restore();
      stroke('M-5 -25L5 -24',amber,2.5);
-     const v=s>0?visit:0,X=(14-6*sip)*(1-v)+v*(-11+5*take),Y=(-21-6*sip)*(1-v)+v*(-28+6*take);
+     const X=14-6*sip,Y=-21-6*sip;
      stroke('M-2 -22Q2 -14 '+X+' '+Y,coat,4);
-     if(s>0&&ct>=2&&ct<5.45)return;
+
      box(X-2,Y-2,6,5,'#fff4d7');box(X-2,Y-2,6,1,'#65312b');disk(c,X-2,Y,1.9,amber);
      steam(X+1,Y-3,s*.14+1)
     })
@@ -1064,6 +1058,14 @@ function village(c,w,h,g,t){
    paint('M-7 -10L-5 -22Q-1 -25 4 -22L7 -10Z',gradient(c.createLinearGradient(-6,0,7,0),['#151b3580','#ffffff17','#ffcf7461']));
    stroke('M1 -21V-10','#43193088',.75);
    for(let j=0;j<3;j++)disk(c,2,-18+j*3,.68,amber);
+   if(pose&&pose.stain>0){
+    c.save();c.globalAlpha*=pose.stain;
+    for(let i=0;i<12;i++){
+     const d=i<5?1.2:3.8;
+     disk(c,pose.spot+d*cos(i*2.4),-17+d*sin(i*2.4)+pow(1-pose.stain,2)*(4+i%4),i<5?1.6:.82,i%3?snow:'#ffffff')
+    }
+    c.restore()
+   }
    const faceDir=i===1?1:-1,feel=seated?Math.max(0,-arm):pose?pose.laugh||0:0;
    c.save();
    if(pose){c.translate(0,-23);c.rotate(pose.nod||0);c.translate(0,23)}
@@ -1090,6 +1092,11 @@ function village(c,w,h,g,t){
     }
     if(pose){
      const [X,Y]=s>0?pose.hand:pose.other;
+     if(pose.arms){
+      const [sx,sy,ex,ey]=pose.arms[s>0?1:0];
+      stroke('M'+sx+' '+sy+'L'+ex+' '+ey+'L'+X+' '+Y,coat,3.65);
+      disk(c,X,Y,2.18,scarf);disk(c,X-.95,Y-1,1.02,scarf);continue
+     }
      stroke('M'+s*4+' -21Q'+(s*7+X*.35)+' '+Math.min(-11,Y+5)+' '+X+' '+Y,coat,3.8);
      disk(c,X,Y,2.14,scarf);disk(c,X-.9,Y-1,1.1,scarf)
     }
@@ -1123,38 +1130,71 @@ function village(c,w,h,g,t){
    const p=(make*1.02+n*.2)%1;
    if(pat>.6)disk(c,mx-U*(15+sin(n*4)*2+p*4),my-U*(20-18*p),U*(1-p)*1.17,snow)
   }
-  const half=2.85,release=1.05,land=1.99,round=Math.floor(t/half),clock=t-round*half,thrower=round%2;
-  const miss=round%5===3;
-  function kid(j,sending,u,draw){
-   const dir=j?-1:1,k=U*(j?1.18:1.23),x=w*(j?.847:.787),y=g+U*(37+2*j);
-   const wind=sending?pulse(u,.15,.73,.74,release):0;
-   const swing=sending?pulse(u,.74,release,release,1.54):0;
-   const follow=sending?pulse(u,release,1.32,1.44,2.15):0;
-   const catchIt=sending?0:pulse(u,1.25,land,land,2.57);
-   const duck=!sending&&miss?pulse(u,1.44,1.87,2,2.34):0;
-   const scoopBall=!sending&&miss?pulse(u,2.04,2.38,2.42,half):0;
-   const hold=sending?1-ramp(u,.15,.74):ramp(u,land,2.57);
-   const tilt=-.23*wind+.19*swing+.26*follow+.08*catchIt-.35*duck+.48*scoopBall;
-   const bend=2.5*wind-.7*swing+1.3*follow+1.8*catchIt+5*duck+6*scoopBall;
-   const X=7-hold-14*wind+6*swing+4*follow+4*catchIt,Y=-14-4*hold-14*wind-12*swing-1.5*follow-8*catchIt+11*scoopBall;
-   const pose={dir,lean:tilt,bend,nod:-.19*pulse(u,1,1.43,1.55,2)+.3*duck,hand:[X,Y],other:[-5+8*hold+6*wind+11*catchIt,-14-4*hold-5*wind-7*catchIt]};
-   if(draw)figure(x,y,k/scale,j?4:3,0,0,false,pose);
-   return [x+dir*k*(X*cos(tilt)-(Y+8)*sin(tilt)),y+k*(bend-10+X*sin(tilt)+(Y+8)*cos(tilt))]
+
+  const interval=2.85,period=interval*2,air=.54;
+  const hits=n=>n>=0&&[1,0,1,1,0,1,0,0,1][n%9]===1;
+  const round=Math.floor((t-interval)/interval),age=t-interval-round*interval;
+  const childX=j=>w*(j?.847:.787),childY=j=>g+U*(37+2*j);
+  function kid(j,at,draw){
+   const dir=j?-1:1,k=U*(j?1.18:1.23);
+   const n=Math.floor((at-interval-j*interval+.000001)/period);
+   const u=at-interval-j*interval-n*period, incoming=2*n+j+1;
+   const impact=u-interval-air;
+   const duck=hits(incoming)?0:pulse(impact,-.32,-.04,.17,.6);
+   const recoil=hits(incoming)?pulse(impact,0,.13,.15,.54):0;
+   const lower=pulse(u,.64,1.29,1.54,2.18);
+   const pack=pulse(u,1.95,2.26,2.87,3.15)+pulse(u,3.99,4.22,4.53,4.75);
+   const wind=pulse(u,4.49,5.18,5.19,5.66);
+   
+   const drive=ramp(u,5.18,5.7)+1-ramp(u,.06,.64);
+   const after=pulse(u,0,.22,.25,.75);
+   const bend=8.1*lower+9*duck+1.4*wind+1.05*after+recoil;
+   const tilt=.53*lower-.19*wind+.13*drive+.13*after-.28*recoil+.86*duck;
+   const x=childX(j)+dir*U*(3*drive-2*wind-4*recoil),y=childY(j);
+   const grip=ramp(u,1.28,1.64);
+   const load=pulse(u,1.26,1.65,4.48,5.11);
+   const sx=2-4*wind+drive,sy=-20.5;
+   const yaw1=.97+1.92*wind-1.04*drive;
+   const yaw2=.39+2.08*wind-.5*drive;
+   const a1=1.04-.59*wind-1.11*drive+.45*lower+.53*after;
+   const a2=.69-1.04*wind-1.12*drive+.73*lower+.69*after-1.7*load*(1-lower)-.31*pack;
+   const ex=sx+6.6*cos(a1)*cos(yaw1),ey=sy+6.6*sin(a1);
+   const X=ex+6.8*cos(a2)*cos(yaw2),Y=ey+6.8*sin(a2);
+   const join=lower+load*(1-lower),squeeze=pack*sin(16*u);
+   const ox=-5.5+join*(X+1.7)+wind*10-3*after;
+   const oy=-13+join*(Y+13)+squeeze-6*wind;
+   const pose={dir,bend,lean:tilt,nod:.32*lower-.09*wind+.22*recoil,
+    stain:hits(incoming)&&impact>=0?1-ramp(impact,.78,2.14):0,spot:incoming%3===0?-2:1.6,
+    arms:[[-4,-21,-7+join*6,-14+join*(Y+14)*.55],[sx,sy,ex,ey]],hand:[X,Y],other:[ox,oy]};
+   if(draw)figure(x,y,k/scale,j?4:3,wind*.45,0,false,pose);
+   const bx=X-1.8*join+drive*1.6,by=Y-1.6+lower*1.2;
+   const pt=[x+dir*k*(bx*cos(tilt)-(by+10)*sin(tilt)),y+k*(bend-10+bx*sin(tilt)+(by+10)*cos(tilt))];
+   if(draw&&grip>0&&u<period){
+    const radius=U*grip*(2.95+.8*(1-ramp(u,1.7,2.75))+.25*squeeze);
+    disk(c,...pt,radius,'#b7d8ed');disk(c,pt[0]-.3*U,pt[1]-.45*U,radius*.84,'#fff')
+   }
+   return pt
   }
-  const A=kid(thrower,true,clock,true),B=kid(1-thrower,false,clock,true);
-  const impact=2.12;
-  let ball=clock<release?A:B;
-  if(clock>=release&&clock<(miss?impact:land)){
-   const p=(clock-release)/((miss?impact:land)-release),F=kid(thrower,true,release,false),G=kid(1-thrower,false,land,false);
-   if(miss){G[0]=w*(thrower?.787:.847)+(thrower?-1:1)*18*U;G[1]=g+35*U}
-   ball=[F[0]+(G[0]-F[0])*p,F[1]+(G[1]-F[1])*p-4*p*(1-p)*U*(miss?50:30+3*sin(round*2))]
+  kid(0,t,true);kid(1,t,true);
+  if(round>=0){
+   const j=round%2,dir=j?-1:1,hit=hits(round);
+   const start=kid(j,interval*(round+1)-.0001,false);
+   const target=childX(1-j)-dir*U*2,ty=childY(1-j)-20*U;
+   const stop=hit?air:air+.23,endX=target+(hit?0:dir*U*20);
+   if(age<stop){
+    const z=age/air,extra=Math.max(0,age-air)/.23;
+    const X=start[0]+(target-start[0])*Math.min(1,z)+dir*20*U*extra;
+    const Y=start[1]+(ty-start[1])*Math.min(1,z)-4*U*z*(1-z)+(hit?0:U*(-7*z+27*extra*extra));
+    disk(c,X,Y,3.15*U,'#b9daee');disk(c,X-.4*U,Y-.6*U,2.7*U,'white')
+   }else if(age<stop+.54){
+    const z=(age-stop)/.54;
+    for(let i=0;i<17;i++){
+     const dx=(i%3===0?-1:1)*(4+i%7)*1.5;
+     const dy=(hit?ty:childY(1-j))-U*(4+i%9)*4*z*(1-z)+(hit?z*z*16*U:0);
+     disk(c,endX+U*dx*z,dy,1.45*U*(1-z),snow)
+    }
+   }
   }
-  if(miss&&clock>=impact){
-   const p=clip((clock-impact)/.54);
-   for(let i=0;i<16;i++)disk(c,w*(thrower?.787:.847)+U*((thrower?-1:1)*18+sin(i*7)*p*19),g+U*(35-4*p*(1-p)*(5+i%7)),1.8*U*(1-p),snow)
-  }
-  const radius=3.65*U*(miss&&clock>=impact?ramp(clock,2.32,2.6):1);
-  if(radius>.01){disk(c,...ball,radius,'#a5c9e4');disk(c,ball[0]-.45*U,ball[1]-.65*U,radius*.83,'#f9feff')}
   const benchX=w*.945,benchY=g+U*68;
   c.save();if(!small){c.translate(benchX,benchY);c.scale(1.22,1.22);c.translate(-benchX,-benchY)}
   place(benchX,benchY,U*1.53,()=>{
@@ -1289,7 +1329,7 @@ function landscape(w,h,d,ground) {
   const v=c.createRadialGradient(w/2,h/2,min(w,h)*.36,w/2,h/2,Math.hypot(w,h)*.55);
   v.addColorStop(0,'#00051200');v.addColorStop(1,'#00051794');c.fillStyle=v;c.fillRect(0,0,w,h);
   village(c,w,h,ground,null);
-  snowFriends(c,w,h,ground);
+
   return c.canvas;
 }
 // Phép chiếu dùng chung cho hạt, đồ trang trí và các ảnh đang trôi.
@@ -1417,11 +1457,11 @@ function winterMoon(){
  const tile=document.createElement('canvas');tile.width=tile.height=288;
  const c=tile.getContext('2d'),r=randomFrom(1829);
  c.scale(4,4);c.translate(36,36);c.beginPath();c.arc(0,0,36,0,TAU);c.clip();
- disk(c,0,0,37,gradient(c.createRadialGradient(-16,-15,2,-6,-5,46),['#fff7db','#e4e7da','#b2cade','#7091b4']));
+ disk(c,0,0,37,gradient(c.createRadialGradient(-16,-15,2,-6,-5,46),['#fff7dc','#eeeada','#c7d8e1','#829bbd']));
  for(const [x,y,a,b] of [[-18,-8,10,15],[-10,-18,9,7],[4,-12,8,9],[16,-8,8,7],[22,1,5,4],[-18,8,7,6],[3,7,7,4]]){
   for(let j=0;j<96;j++){
    const angle=r()*TAU,u=Math.sqrt(r());
-   disk(c,x+a*u*cos(angle),y+b*u*sin(angle),.5+r()*3,'#3e5b7811')
+   disk(c,x+a*u*cos(angle),y+b*u*sin(angle),.5+r()*3,'#3e5b780a')
   }
  }
  for(let j=0;j<430;j++){
@@ -1444,12 +1484,12 @@ function moonFlight(c,scene){
   c.save();c.translate(156,110);
   c.globalAlpha=(1-smooth(k/.65))*.91;
   const cloudX=148*sin(t*.105-1.34),veil=clip(1-abs(cloudX)/104);
-  c.globalAlpha*=1-.23*veil;
+  c.globalAlpha*=1-.12*veil;
   halo(c,0,0,94,94,'#87bdec32');
   halo(c,0,0,51,51,'#cee7ee36');
   c.drawImage(moonTexture,-36,-36,72,72);
   c.save();
-  c.globalAlpha*=.64*smooth((145-abs(cloudX))/69);
+  c.globalAlpha*=.47*smooth((145-abs(cloudX))/69);
   c.drawImage(cirrus,cloudX-90,-34+5*sin(t*.26),176,47);
   c.globalAlpha*=.54;
   c.drawImage(cirrus,cloudX*.83-53,9+3*cos(t*.21),116,23);
