@@ -2469,11 +2469,11 @@ let renderer;
 try{renderer=new T.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'})}catch(e){return}
 const view=renderer.domElement;view.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';D('sky').before(view);
 scene.fog=new T.FogExp2(0x466386,.019);
-scene.add(new T.HemisphereLight(0xc9e5ff,0x926c99,1.42));
+scene.add(new T.HemisphereLight(0xe5f4ff,0x926c99,1.42));
 const sun=new T.DirectionalLight(0xffedd4,1.94);sun.position.set(-12,21,9);scene.add(sun);
 const tree=new T.Group();scene.add(tree);
 let seed=11;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),ease=x=>(x=max(0,min(x,1)),x*x*(3-2*x));
-const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(1,9,6),cone=new T.ConeGeometry(1,1,10),ring=new T.TorusGeometry(1,.19,6,16),disk=new T.CylinderGeometry(1,1,1,10);
+const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(1,7,5),cone=new T.ConeGeometry(1,1,10),ring=new T.TorusGeometry(1,.19,6,16),disk=new T.CylinderGeometry(1,1,1,10);
 const town=new T.Group();scene.add(town);const batches=new Map(),obj=new T.Object3D();
 function put(g,x,y,z,a,b,d,col,rz=0,ry=0,lit=false,group=town){
  const key=g.uuid+lit+group.id;
@@ -2492,12 +2492,12 @@ function pool(x,z,r,col,amount){
  const m=new T.Mesh(new T.PlaneGeometry(r,r),new T.MeshBasicMaterial({map:tex,color:col,transparent:true,opacity:amount,depthWrite:false}));
  m.rotation.x=-PI/2;m.position.set(x,.033,z);town.add(m)
 }
-B(0,-.24,0,180,.46,190,0x507095);B(0,0,35,5,.02,65,0x7592b5);
-put(disk,0,0,0,9,.05,9,0x6886a3);
+B(0,-.24,0,180,.46,190,0x395778);B(0,0,35,5,.02,65,0x7592b5);
+put(disk,0,0,0,9,.05,9,0x506b8c);
 for(let i=0;i<89;i++){
  let a=rand()*TAU,r=rand()*33+16,x=sin(a)*r,z=cos(a)*r;
  if(z>0&&Math.abs(x)<12)continue;
- let h=3+rand()*8;
+ let h=3+rand()*7;
  B(x,.95,z,.42,1.9,.42,wood);
  for(let j=0;j<4;j++){
  let y=h*(.33+j*.18),l=h*(.245-.042*j);
@@ -2527,7 +2527,7 @@ function house(x,z,i){
  for(let q of [-1,1]){
    for(let n=0;n<9;n++){
     const a=x+q*(.21+n*.359);
-    O(a,h+3.081-n*.359,z+3.205,.31,.154+rand()*.12,.179,0xd5e7f9);
+    O(a,h+3.04-n*.359,z+3.205,.345,.094+rand()*.087,.181,0xd5e7f9);
     if(n%2===1)C(a,h+2.53-n*.36,z+3.226,.055,.21+rand()*.29,.055,ice,PI)
    }
    B(x+q*.694,1.29,f+.118,.136,2.55,.17,0xb57a52);
@@ -2573,15 +2573,15 @@ for(let j=-3;j<=3;j++)house(j*7.4,-11.6,j+3);
 
 for(let side of [-1,1]){
  for(let j=0;j<13;j++){
-  const x=side*(4.2+j*1.35+rand()),z=-6.6-rand()*1.3,h=4+rand()*5.7;
+  const x=side*(4.86+j*1.35+rand()),z=-6.6-rand()*1.3,h=4+rand()*5.7;
   B(x,h*.31,z,.3,h*.62,.3,wood);
   for(let b=0;b<6;b++){
    const y=h*(.24+.125*b),r=h*(.195-.026*b);
    C(x,y,z,r,h*.34,r,0x123c44,0,b*.51);
    for(let a=0;a<10;a++){
     const angle=a*.628+b*.61,l=r*(.53+.21*rand()),u=x+l*cos(angle),v=z+l*sin(angle);
-    C(u,y-.42,v,r*.386,h*.176,r*.386,0x143e45);
-    C(u,y-.233,v,r*.359,h*.155,r*.359,0xc6daeb)
+    C(u,y-.42,v,r*.49,h*.121,r*.49,0x143e45);
+    O(u,y-.235+rand()*.14,v,r*.424,r*.12,r*.426,0xb8d2eb)
    }
    C(x,y+.16,z,r*.83,h*.321,r*.83,0xbfddec)
   }
@@ -2605,7 +2605,7 @@ const white=0xf3faff,coal=0x241f28,chestnut=0x854425,skin=0xffbe90;
 function node(parent,x=0,y=0,z=0){
  const n=new T.Group();parent.add(n);n.position.set(x,y,z);return n
 }
-const round=new T.SphereGeometry(1,16,12);
+const round=new T.SphereGeometry(1,10,8);
 function egg(n,col,x,y,z,a,b=a,d=a,rz=0,lit=false){put(round,x,y,z,a,b,d,col,rz,0,lit,n)}
 function block(n,col,x,y,z,a,b,d,r=0){B(x,y,z,a,b,d,col,r,0,false,n)}
 function rod(n,col,x,y,z,X,Y,r=.03){block(n,col,(x+X)/2,(y+Y)/2,z,Math.hypot(X-x,Y-y),r,r,Math.atan2(Y-y,X-x))}
@@ -2682,22 +2682,22 @@ function hit(el,x,y,w,h){
  el.style.width=w+'px';el.style.height=h+'px';el.style.transform='translate('+(x-w*.5)+'px,'+(y-h*.5)+'px)'
 }
 function playCast(o,t){
- const {w,h}=o,small=w<h,now=performance.now(),sz=min(h*.088,w*.096),x=w*(small?.19:.762),y=h*(small?.922:.935);
+ const {w,h}=o,small=w<h,now=performance.now(),sz=min(h*.088,w*.096),x=w*(small?.22:.739),y=h*(small?.922:.935);
  const u=(now-(o.waveAt||-99999))*.001,jump=ease(u/.16)*(1-ease((u-1.42)/.49));
  placeModel(guest,x,y,5.4,sz,w,h);
- guest.rotateY((small?.31:-.34)+.13*sin(t*1.31));
+ guest.rotateY((small?.48:-.56)+.13*sin(t*1.31));
  body.rotation.x=-.32*jump;head.rotation.z=.064*sin(1.4*t)+.143*jump;
  mouth.scale.y=.63+jump*(.48+.5*sin(u*21));
  eyes.forEach(e=>e.scale.y=(1-.94*Math.pow(max(0,cos(t*1.57)),220))*(1+.16*jump));
  arms.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*(-.89+1.98*jump+.21*sin(t*2+i)));
  hit(o.pal,x,y-sz*1.25,sz*1.84,sz*2.65);
  const {mx,my,u:k}=o.santaBox,voice=(now-(o.santaAt||-99999))*.001,raise=ease(voice/.31)*(1-ease((voice-3.6)/.4));
- const a=mx+k*25*sin(t*.42),b=my+k*(18+6*cos(t*1.3));
- placeModel(sled,a,b,4.9,k*18,w,h);
+ const a=mx+k*28*sin(t*.42),b=my+k*(18+6*cos(t*1.3));
+ placeModel(sled,a,b,4.9,k*21,w,h);
  sled.rotateZ(.113+.051*sin(t*.94));sled.rotateY(.22+.13*sin(t*.68));
  pilot.rotation.y=-raise*.44;waveHand.rotation.z=.09+raise*(1.08+.47*sin(voice*8));
  deer.forEach(({animal,legs},i)=>{animal.position.y=.18+i*.17+.083*sin(t*4+i);legs.forEach((l,j)=>l.rotation.z=.71*sin(5*t+i+j*2.49))});
- hit(o.voiceButton,a,b-7*k,max(64,161*k),max(44,56*k))
+ hit(o.voiceButton,a,b-7*k,max(64,185*k),max(44,62*k))
 }
 
 const people=[];
@@ -2750,7 +2750,7 @@ for(let p of particles){
  else if(p.kind===5)for(let j=0;j<10;j++)O(x+(j>5?.14*(1-cos((j-5)*.75)):0),y+(j>5?.2+.14*sin((j-5)*.75):j*.09-.25),z,.069,.069,.069,j%2?red:0xffffff,0,0,false,tree);
  else{put(ring,x,y,z,r*.76,r*.76,r*.76,green,0,Math.atan2(x,z),false,tree);O(x,y+r*.68,z,.12,.082,.12,red,0,0,false,tree)}
 }
-const sparks=dots(pos,rgb,.195,tree),aura=dots(pos.slice(0,9000),rgb.slice(0,9000),.38,tree);
+const sparks=dots(pos,rgb,.189,tree),aura=dots(pos.slice(0,3600),rgb.slice(0,3600),.38,tree);
 aura.material.opacity=.18;
 const lamps=[],yellows=[];
 for(let j=0;j<2;j++){
@@ -2760,7 +2760,7 @@ for(let j=0;j<2;j++){
  const vec=new T.Vector3(cos(a)*r,1+q*10.9,sin(a)*r);path.push(vec);
  lamps.push(...vec.toArray());yellows.push(...new T.Color(j?0x8efff5:0xffb12e).toArray())
  }
- const tube=new T.TubeGeometry(new T.CatmullRomCurve3(path),400,j?.016:.037,5,false);
+ const tube=new T.TubeGeometry(new T.CatmullRomCurve3(path),190,j?.016:.037,4,false);
  tree.add(new T.Mesh(tube,new T.MeshBasicMaterial({color:j?0xd5ffff:0xffdc72})))
 }
 const garland=dots(lamps,yellows,.59,tree);
@@ -2778,11 +2778,34 @@ for(let i=0;i<11;i++){
  for(let a of [-1,1])put(ring,x+.13*a,h+.09,z,.15,.08,.09,gold,a*.43)
 }
 const warm=new T.PointLight(0xffc367,0,11);warm.position.set(0,2.45,2.52);scene.add(warm);
+
+const moving=new Map(),jointMatrix=new T.Matrix4();
 for(const {items,lit,g,group} of batches.values()){
- const mesh=new T.InstancedMesh(g,lit?new T.MeshBasicMaterial():new T.MeshLambertMaterial(),items.length);
- items.forEach(([m,col],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,col)});
- group.add(mesh)
+ if(group===tree||group===town){
+   const mesh=new T.InstancedMesh(g,lit?new T.MeshBasicMaterial():new T.MeshLambertMaterial(),items.length);
+   items.forEach(([m,col],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,col)});
+   group.add(mesh);
+ }else{
+   const key=g.uuid+lit;
+   if(!moving.has(key))moving.set(key,{g,lit,data:[]});
+   const data=moving.get(key).data;for(const [matrix,col] of items)data.push({group,matrix,col})
+ }
 }
+for(const part of moving.values()){
+ const mesh=part.mesh=new T.InstancedMesh(part.g,part.lit?new T.MeshBasicMaterial():new T.MeshLambertMaterial(),part.data.length);
+ mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;
+ part.data.forEach((item,i)=>mesh.setColorAt(i,item.col));scene.add(mesh)
+}
+function refreshCast(){
+ scene.updateMatrixWorld();
+ for(const {data,mesh} of moving.values()){
+   for(let i=0;i<data.length;i++){
+     const part=data[i];mesh.setMatrixAt(i,jointMatrix.multiplyMatrices(part.group.matrixWorld,part.matrix))
+   }
+   mesh.instanceMatrix.needsUpdate=true
+ }
+}
+batches.clear();
 renderer.localClippingEnabled=true;
 const cut=new T.Plane(new T.Vector3(0,-1,0),0);
 tree.traverse(o=>{if(o.material)o.material.clippingPlanes=[cut]});
@@ -2803,14 +2826,14 @@ proto.update=function(dt){
  cache.hidden=false;this.mix=0;view.style.display='block';this.sleigh.style.opacity=1;
  if(!startTime)startTime=performance.now();
  elapsed=(performance.now()-startTime)/1000;this.time=elapsed;this.snowClock=(this.snowClock||0)+(this.secret?0:dt);
- const {w,h,c,fg}=this;
+ const {w,h,c,fg}=this;this.count=min(this.count,Math.round(110+175*density));
  if(this.reduced)elapsed=max(elapsed,12);
  const finish=1;this.age=elapsed;
  if(!lastCheck)lastCheck=performance.now();
  frameCount++;
  if(performance.now()-lastCheck>1300){
    const fps=frameCount*1000/(performance.now()-lastCheck);
-   if(meter)meter.textContent=Math.round(fps)+' FPS';
+   if(meter)meter.textContent=Math.round(fps)+' FPS · '+renderer.info.render.calls+' draws';
    if(!this.reduced&&fps<47&&density>.65){density*=.87;sw=0;ok=0}
    else if(fps>57&&density<.98&&++ok>4){density=min(1,density*1.06);sw=0;ok=0}
    else if(fps<=57)ok=0;
@@ -2834,20 +2857,20 @@ proto.update=function(dt){
  cut.constant=reveal*13.4;
  tree.rotation.y=this.time*.245;star.visible=shine.visible=reveal>.9;
  star.rotation.y=.42*sin(this.time);shine.material.opacity=.86+.14*sin(this.time*3);
- sparks.material.opacity=.48+.12*cos(this.time*1.55);warm.intensity=6*reveal;
+ sparks.geometry.setDrawRange(0,density<.8?0:particles.length);aura.visible=density>=.8;sparks.material.opacity=.77+.12*cos(this.time*1.55);warm.intensity=6*reveal;
  people.forEach(({root,cap,limbs,z},i)=>{
  const p=this.time*3.5+i;
  cap.rotation.y=.32*sin(p*.37);root.position.z=z+.46*sin(p*.27);root.position.y=.021+.012*cos(p*2);
  limbs.forEach((l,j)=>l.rotation.x=(j===0||j===3?1:-1)*.38*cos(p)*cos(p*.27))
  });
- this.villageCast=true;playCast(this,elapsed);renderer.render(scene,cam);
+ this.villageCast=true;playCast(this,elapsed);refreshCast();renderer.render(scene,cam);
  c.clearRect(0,0,w,h);fg.clearRect(0,0,w,h);
  
- if(reveal>0){
+ if(reveal>0&&density<.8){
    const m=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(tree.matrixWorld).elements;
    const tones=['#afffee','#47e5c2','#92eedc','#ffeb9b','#6ae6e9'];
    c.save();c.globalCompositeOperation='lighter';
-   const step=density<.8?4:2,unit=min(h/650,w/405);
+   const step=5,unit=min(h/650,w/405);
    for(let i=0;i<particles.length;i+=step){
      const x=pos[3*i],y=pos[3*i+1],z=pos[3*i+2];
      if(y>cut.constant)break;
