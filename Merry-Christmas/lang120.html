@@ -547,8 +547,8 @@ function village(c,w,h,g,t){
     if(far)return;
     for(let j=0;j<9;j++){
      const q=(t*.158+j/9)%1;
-     c.save();c.globalAlpha*=.24*sin(PI*q);
-     halo(c,19+q*(18+11*sin(t*.65))+4*sin(8*q+t),-65-q*55,5+14*q,8+9*q,'#e6f2ffee');c.restore()
+     c.save();c.globalAlpha*=.21*sin(PI*q)*(1-q*.6);
+     halo(c,19+(i%2?-1:1)*q*(20+8*sin(t*.43)+4*sin(7*q+t*.9)),-65-q*55,5+14*q,8+9*q,'#e6f2ffee');c.restore()
     }
     c.globalAlpha*=.52+.2*sin(t*2+i)+.15*cos(t*3.6+i);
     halo(c,-12,-17,26,19,'#ff9c344f');return
@@ -694,7 +694,17 @@ function village(c,w,h,g,t){
    halo(c,0,-67,19,19,'#ffd66e66');disk(c,0,-67,7,amber);stroke('M-3 -71L0 -67L4 -69',timber,1.3);
    pane(0,-34,8,15)
   });
-  halo(c,w*.5,g-U*28,w*.72,U*48,'#9accf422')
+  halo(c,w*.5,g-U*28,w*.72,U*48,'#9accf422');
+  const px=p=>w*(.158+.237*p+.018*sin(p*6.28)),py=p=>g+U*(4+53*p+14*sin(p*PI));
+  for(let n=0;n<3;n++){
+   c.beginPath();for(let i=0;i<=50;i++)c.lineTo(px(i/50),py(i/50));
+   c.strokeStyle=['#b7dcff11','#badfff12','#97bde519'][n];c.lineWidth=U*(19-n*5);c.stroke()
+  }
+  for(let j=0;j<28;j++){
+   const p=j/28;
+   oval(px(p),py(p)+(j%2?2:-2)*U,2.4*U,1.1*U,.3+sin(p*7)*.28,'#0d274885')
+  }
+
  }
  for(let side of [-1,1]){
   const left=side<0,at=a=>w*(left?a:1-a);
@@ -764,17 +774,98 @@ function village(c,w,h,g,t){
    c.scale(-side,1);for(let j=0;j<6;j++){
     box(j*15,-17,3,17,timber);box(j*15-1,-18,5,2,snow)
    }
-   box(0,-13,78,2,timber);box(0,-7,78,2,timber);box(0,-14,78,1,snow)
+   box(0,-13,78,2,timber);box(0,-7,78,2,timber);box(0,-14,78,1,snow);for(let i=0;i<5;i++)oval(7+i*15,-14,7,1.2+.72*sin(i*4+side),0,snow)
   });
   for(const a of [.105,.259])place(at(a),g+U*(a>.2?10:40),U*(a>.2?.64:1),()=>{
    halo(c,0,0,44,9,'#ffc05b65');box(-1.6,-58,3.2,58,timber);box(-3,-11,6,11,timber);
    paint('M-7 -71H7L5 -56H-5Z','#ffe299');stroke('M-7 -71H7L5 -56H-5ZM0 -71V-56',timber,1.45);
    paint('M-9 -71L0 -81L9 -71Z',timber);stroke('M-9 -72L0 -81L8 -73',snow,1.62);
-   halo(c,0,-64,34,34,'#ffb64188');halo(c,0,-64,12,12,'#ffed9faa')
+   oval(-3,-76,5.6,1.7,-.61,snow);oval(4,-75,4.2,1.1,.62,snow);halo(c,0,4,24,12,'#ffbf6a54');halo(c,0,-64,34,34,'#ffb64188');halo(c,0,-64,12,12,'#ffed9faa')
   });
-  for(let j=0;j<19;j++)disk(c,at(.16)+U*(j*6+sin(j*3)*3),g+U*(j*3+2*cos(j*3)),1.28*U,'#10294099')
+
  }
 
+
+ function steam(x,y,phase){
+  for(let j=0;j<3;j++){
+   const q=(t*.48+phase+j/3)%1;
+   c.save();c.globalAlpha*=.54*sin(PI*q);
+   c.translate(x+2*sin(q*5+t+phase)+4*q,y-q*15);
+   stroke('M0 0Q-3 -2 0 -5T1 -10','#fff5e1',1+q);c.restore()
+  }
+ }
+ function cafe(){
+  place(w*(small?.159:.264),g+U*(small?106:72),U*(small?.91:.88),()=>{
+   if(still){
+    halo(c,0,0,82,11,'#081729d9');
+    halo(c,-19,-4,60,19,'#ffae4759');
+    box(-55,-52,52,45,'#542933');box(-51,-44,44,22,'#efac58');
+    box(-50,-41,42,17,'#67342e');box(-53,-22,49,14,'#914936');
+    for(let j=0;j<6;j++)box(-51+j*8,-21,1,12,timber);
+    box(-57,-25,56,4,'#351f29');box(-57,-25,56,1.3,'#ffc377');
+    paint('M-62 -46L-50 -63H-8L4 -46Z','#932733');
+    stroke('M-62 -47L-50 -64H-8L4 -47',snow,3.8);
+    swag(-55,-46,52,4);
+    c.fillStyle='#fff0ca';c.font='bold 8px Georgia';c.textAlign='center';c.fillText('CACAO',-29,-51);
+    for(let a of [-46,-37,-28]){box(a,-31,6,6,'#ffedc8');stroke('M'+(a+6)+' -30q5 2 0 4',snow,1)}
+    box(-19,-36,9,11,'#b96636');box(-20,-37,11,2,amber);halo(c,-29,-34,36,21,'#ffb34766');
+    for(let a of [10,52]){box(a-7,-13,14,3,'#67362f');box(a-5,-10,2,10,timber);box(a+4,-10,2,10,timber)}
+    box(29,-16,4,16,timber);box(18,-18,26,3,'#a7603a');box(19,-18,24,1,amber)
+   }else{
+    steam(-34,-32,0);steam(-14,-37,.4);
+    for(let s of [-1,1])place(31-s*21,0,1,()=>{
+     c.scale(s,1);
+     const sip=pow(Math.max(0,cos(t*1.12+s*1.7)),4),coat=s<0?'#226462':'#a53745';
+     stroke('M0 -12H8L10 -2H13',timber,4);
+     paint('M-7 -12L-5 -25Q0 -29 5 -24L7 -12Z',coat);
+     disk(c,0,-30,6,'#3b2330');disk(c,2,-30,5,'#f0b78d');
+     disk(c,5,-30,.8,timber);disk(c,0,-36,5.6,coat);
+     stroke('M-6 -33H6',snow,2);disk(c,-1,-41,2.1,snow);
+     stroke('M-5 -25L5 -24',amber,2.5);
+     const X=14-6*sip,Y=-21-6*sip;
+     stroke('M-2 -22Q2 -14 '+X+' '+Y,coat,4);
+     box(X-2,Y-2,6,5,'#fff4d7');box(X-2,Y-2,6,1,'#65312b');disk(c,X-2,Y,1.9,amber);
+     steam(X+1,Y-3,s*.14+1)
+    })
+   }
+  })
+ }
+
+ if(still){
+  place(w*.049,g+U*58,U*.88,()=>{
+   halo(c,0,1,39,6,'#081326ef');
+   stroke('M-28 -2H23Q35 -2 31 -10Q28 -14 25 -10M-17 -4V-11M17 -4V-11','#e9b470',2);
+   box(-28,-13,53,4,'#a62c35');box(-27,-13,51,1,snow);
+   for(let [x,hue,H] of [[-24,'#197469',14],[-9,'#bd3241',21],[7,'#e5a243',12]]){
+    box(x,-13-H,15,H,hue);box(x+6,-13-H,2,H,'#fbdfa1');
+    box(x-1,-13-H,17,3,hue);place(x+7,-13-H,1,()=>stroke('M0 0Q-9 -6 -5 -6T0 0Q7 -9 6 -4T0 0',amber,1.3))
+   }
+  });
+  for(let j=0;j<2;j++)place(w*(small?.73:.662)+j*30*U,g-U*(13-j*3),U*(j?.56:.77),()=>{
+   halo(c,0,1,24,3,'#17304799');
+   for(let a of [-9,-5,7,11])stroke('M'+a+' -16l'+(a%2?1:-2)+' 8l'+(a>0?2:-3)+' 8','#492f30',2);
+   oval(0,-18,14,6.7,.06,'#79513c');oval(10,-17,3,4,0,'#edd3a8');
+   stroke('M-8 -18L-14 -30','#906446',7);oval(-17,-31,7,4,-.3,'#956448');
+   disk(c,-23,-29,1.7,timber);disk(c,-18,-32,1,timber);
+   stroke('M-15 -34l5 -4','#7c533b',2.6);
+   if(!j)stroke('M-16 -34L-19 -42L-17 -48M-19 -42L-24 -45M-14 -34L-10 -44L-12 -49M-10 -44L-6 -47','#aa8662',1.7)
+  })
+ }
+ cafe();
+
+ if(!still){
+  for(const [a,y,k,phase] of [[.13,1,1.14,0],[.217,-13,.91,2],[.924,2,1.17,4]]){
+   place(w*a,g+y*U,k*U,()=>{
+    const X=phase===4?46:26,Y=phase===4?-29:-15;
+    c.save();c.beginPath();c.rect(X-4,Y-6,8,12);c.clip();
+    const drift=12*sin(.42*t+phase);
+    disk(c,X+drift,Y-1,2.1,'#402439ac');oval(X+drift,Y+6,4,5,0,'#402439ac');c.restore();
+    const f=.69+.15*sin(6*t+phase)+.1*cos(11*t);
+    c.save();c.globalAlpha*=f;halo(c,X,Y,14,16,'#ffad39b0');oval(X-2,Y+3,1,2*f,0,'#fff9c5');
+    halo(c,X,4,17,9,'#ffb3594f');c.restore()
+   })
+  }
+ }
  function figure(x,y,k,i,walk,arm=0,seated=false){
   place(x,y,k*(small?2.08:1.62),()=>{
    const coat=['#a63543','#1d6869','#96542b','#415287','#7e3354'][i%5],scarf=[amber,'#e4614b','#fff1d2','#ffba53','#8edbd2'][i%5];
