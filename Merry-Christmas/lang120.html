@@ -1131,7 +1131,7 @@ function village(c,w,h,g,t){
    if(pat>.6)disk(c,mx-U*(15+sin(n*4)*2+p*4),my-U*(20-18*p),U*(1-p)*1.17,snow)
   }
 
-  const interval=2.85,period=interval*2,air=.54;
+  const interval=2.85,period=interval*2,air=.59;
   const hits=n=>n>=0&&[1,0,1,1,0,1,0,0,1][n%9]===1;
   const round=Math.floor((t-interval)/interval),age=t-interval-round*interval;
   const childX=j=>w*(j?.847:.787),childY=j=>g+U*(37+2*j);
@@ -1144,30 +1144,32 @@ function village(c,w,h,g,t){
    const recoil=hits(incoming)?pulse(impact,0,.13,.15,.54):0;
    const lower=pulse(u,.64,1.29,1.54,2.18);
    const pack=pulse(u,1.95,2.26,2.87,3.15)+pulse(u,3.99,4.22,4.53,4.75);
-   const wind=pulse(u,4.49,5.18,5.19,5.66);
-   
-   const drive=ramp(u,5.18,5.7)+1-ramp(u,.06,.64);
-   const after=pulse(u,0,.22,.25,.75);
-   const bend=8.1*lower+9*duck+1.4*wind+1.05*after+recoil;
-   const tilt=.53*lower-.19*wind+.13*drive+.13*after-.28*recoil+.86*duck;
-   const x=childX(j)+dir*U*(3*drive-2*wind-4*recoil),y=childY(j);
+
+   const phase=u>4.3?u-period:u;
+   const wind=pulse(phase,-1.24,-.46,-.45,.035);
+   const drive=pulse(phase,-.42,.075,.09,.72);
+   const after=pulse(phase,-.035,.24,.25,.8);
+   const bend=8.1*lower+9*duck+1.4*wind+.95*after+recoil;
+   const tilt=.53*lower-.17*wind+.16*drive+.095*after-.28*recoil+.86*duck;
+   const x=childX(j)+dir*U*(3.2*drive-2.4*wind-4*recoil),y=childY(j);
    const grip=ramp(u,1.28,1.64);
    const load=pulse(u,1.26,1.65,4.48,5.11);
-   const sx=2-4*wind+drive,sy=-20.5;
-   const yaw1=.97+1.92*wind-1.04*drive;
-   const yaw2=.39+2.08*wind-.5*drive;
-   const a1=1.04-.59*wind-1.11*drive+.45*lower+.53*after;
-   const a2=.69-1.04*wind-1.12*drive+.73*lower+.69*after-1.7*load*(1-lower)-.31*pack;
+   const swing=pulse(phase,-1.18,-.5,.19,.83);
+   const elbowTurn=ramp(phase,-.4,.06),wristTurn=ramp(phase,-.25,.147);
+   const sx=2+(-4+5*elbowTurn)*swing,sy=-20.5+.65*wind;
+   const yaw1=.97+swing*(1.6-2.68*elbowTurn);
+   const yaw2=.39+swing*(2.23-2.82*wristTurn);
+   const a1=(1-swing)*(1.04+.45*lower)+swing*(.38-.45*elbowTurn+.56*after);
+   const a2=(1-swing)*(.69+.73*lower-1.7*load*(1-lower)-.31*pack)+swing*(-.23-.34*wristTurn+.73*after);
    const ex=sx+6.6*cos(a1)*cos(yaw1),ey=sy+6.6*sin(a1);
    const X=ex+6.8*cos(a2)*cos(yaw2),Y=ey+6.8*sin(a2);
    const join=lower+load*(1-lower),squeeze=pack*sin(16*u);
    const ox=-5.5+join*(X+1.7)+wind*10-3*after;
-   const oy=-13+join*(Y+13)+squeeze-6*wind;
-   const pose={dir,bend,lean:tilt,nod:.32*lower-.09*wind+.22*recoil,
+   const oy=-13+join*(Y+13)+squeeze-6*wind;   const pose={dir,bend,lean:tilt,nod:.32*lower-.09*wind+.22*recoil,
     stain:hits(incoming)&&impact>=0?1-ramp(impact,.78,2.14):0,spot:incoming%3===0?-2:1.6,
     arms:[[-4,-21,-7+join*6,-14+join*(Y+14)*.55],[sx,sy,ex,ey]],hand:[X,Y],other:[ox,oy]};
    if(draw)figure(x,y,k/scale,j?4:3,wind*.45,0,false,pose);
-   const bx=X-1.8*join+drive*1.6,by=Y-1.6+lower*1.2;
+   const bx=X-1.8*join+drive*1.45,by=Y-1.45+lower*1.2;
    const pt=[x+dir*k*(bx*cos(tilt)-(by+10)*sin(tilt)),y+k*(bend-10+bx*sin(tilt)+(by+10)*cos(tilt))];
    if(draw&&grip>0&&u<period){
     const radius=U*grip*(2.95+.8*(1-ramp(u,1.7,2.75))+.25*squeeze);
@@ -1178,14 +1180,15 @@ function village(c,w,h,g,t){
   kid(0,t,true);kid(1,t,true);
   if(round>=0){
    const j=round%2,dir=j?-1:1,hit=hits(round);
-   const start=kid(j,interval*(round+1)-.0001,false);
+   const start=kid(j,interval*(round+1),false);
    const target=childX(1-j)-dir*U*2,ty=childY(1-j)-20*U;
-   const stop=hit?air:air+.23,endX=target+(hit?0:dir*U*20);
+   const extension=20*U*air/Math.max(1,Math.abs(target-start[0]));
+   const stop=hit?air:air+extension,endX=target+(hit?0:dir*U*20);
    if(age<stop){
-    const z=age/air,extra=Math.max(0,age-air)/.23;
+    const z=age/air,extra=Math.max(0,age-air)/extension;
     const X=start[0]+(target-start[0])*Math.min(1,z)+dir*20*U*extra;
     const Y=start[1]+(ty-start[1])*Math.min(1,z)-4*U*z*(1-z)+(hit?0:U*(-7*z+27*extra*extra));
-    disk(c,X,Y,3.15*U,'#b9daee');disk(c,X-.4*U,Y-.6*U,2.7*U,'white')
+    disk(c,X,Y,2.95*U,'#b9daee');disk(c,X-.4*U,Y-.6*U,2.7*U,'white')
    }else if(age<stop+.54){
     const z=(age-stop)/.54;
     for(let i=0;i<17;i++){
@@ -1461,7 +1464,7 @@ function winterMoon(){
  for(const [x,y,a,b] of [[-18,-8,10,15],[-10,-18,9,7],[4,-12,8,9],[16,-8,8,7],[22,1,5,4],[-18,8,7,6],[3,7,7,4]]){
   for(let j=0;j<96;j++){
    const angle=r()*TAU,u=Math.sqrt(r());
-   disk(c,x+a*u*cos(angle),y+b*u*sin(angle),.5+r()*3,'#3e5b780a')
+   disk(c,x+a*u*cos(angle),y+b*u*sin(angle),.5+r()*3,'#3e5b7808')
   }
  }
  for(let j=0;j<430;j++){
@@ -1470,7 +1473,9 @@ function winterMoon(){
  }
  for(let i=0;i<19;i++){const a=i*2.4;c.beginPath();c.moveTo(-7,18);c.lineTo(-7+cos(a)*r()*22,18+sin(a)*r()*22);c.strokeStyle='#fff9de48';c.lineWidth=.38;c.stroke()}
  disk(c,-7,18,2,'#fff8daba');disk(c,-7,18,1.4,'#899cac');
- return tile
+ const soft=document.createElement('canvas');soft.width=soft.height=320;
+ const sky=soft.getContext('2d');sky.filter='blur(4.6px)';sky.drawImage(tile,16,16);
+ return soft
 }
 const moonTexture=winterMoon();
 function moonFlight(c,scene){
@@ -1487,7 +1492,7 @@ function moonFlight(c,scene){
   c.globalAlpha*=1-.12*veil;
   halo(c,0,0,94,94,'#87bdec32');
   halo(c,0,0,51,51,'#cee7ee36');
-  c.drawImage(moonTexture,-36,-36,72,72);
+  c.save();c.globalAlpha*=.91;c.drawImage(moonTexture,-40,-40,80,80);c.restore();
   c.save();
   c.globalAlpha*=.47*smooth((145-abs(cloudX))/69);
   c.drawImage(cirrus,cloudX-90,-34+5*sin(t*.26),176,47);
@@ -3179,7 +3184,7 @@ window.WinterScene=WinterScene;
   document.addEventListener('visibilitychange',()=>{last=performance.now()});
   function tick(now){
     if(!document.hidden){
-      scene.throttled=!scene.dragging&&scene.target===scene.mix&&!unveiling&&!scene.helloBusy&&(viewer.open||letter.open||now-activeAt>12500);
+      scene.throttled=!scene.dragging&&scene.target===scene.mix&&!unveiling&&!scene.helloBusy&&(viewer.open||letter.open||(scene.mix>.98&&now-activeAt>12500));
       const interval=viewer.open||letter.open?40:30;
       if(scene.throttled&&now-last<interval-1){requestAnimationFrame(tick);return}
       const dt=min(.10,(now-last)/1000);
