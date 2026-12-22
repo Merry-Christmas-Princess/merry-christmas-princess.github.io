@@ -477,6 +477,29 @@ function village(c,w,h,g,t){
   }
   c.closePath();c.fillStyle='#ffe9a2';c.fill();disk(c,x,y,r*.24,'#fffbe0')
  }
+
+ function lodge(x,y,k){
+  place(x,y,k,()=>{
+   halo(c,0,0,86,11,'#102239de');
+   box(-60,-50,120,50,'#563238');
+   for(let j=1;j<12;j++)box(-60,-4*j,120,1,'#341f32');
+   box(39,-80,10,38,timber);box(37,-81,14,3,snow);
+   paint('M-68 -44L-50 -72H46L68 -44Z',gradient(c.createLinearGradient(0,-72,0,-44),['#dbedfc','#668eaf']));
+   stroke('M-68 -44Q0 -40 68 -44',snow,4);
+   for(let a of [-48,-31,27,46]){pane(a,-29,10,15);pane(a,-9,10,12)}
+   box(-61,-20,122,4,timber);
+   for(let a=-58;a<60;a+=5)box(a,-26,1.6,9,timber);
+   stroke('M-60 -26H60',snow,1.8);
+   swag(-59,-25,39,6);swag(16,-25,43,6);
+   paint('M-24 0V-65L-4 -91L17 -65V0Z','#764138');
+   stroke('M-30 -59L-4 -94L23 -59',timber,8);
+   stroke('M-31 -62L-4 -97L24 -62',snow,5);
+   pane(-4,-53,19,24);lanternStar(-4,-73,6);
+   box(-14,-27,20,27,timber);pane(-4,-17,12,14);
+   stroke('M-24 -31H16M-17 -1H9',snow,3);swag(-23,-30,38,5);
+   halo(c,-4,0,36,9,'#ffb65467')
+  })
+ }
  function inn(x,y,k,kind){
   place(x,y,k,()=>{
    const high=kind===1,roof=high?-74:-46;
@@ -603,6 +626,26 @@ function village(c,w,h,g,t){
   halo(c,w*.5,g-150*U,w*.85,99*U,'#8db9d229');
 
 
+
+  const woods=randomFrom(711);
+  for(let row=0;row<2;row++){
+   c.save();c.globalAlpha=row?.78:.55;
+   for(let i=0;i<95;i++){
+    const a=(i+woods()*.77)/94,margin=Math.abs(a-.5);
+    if(margin<.119||woods()<.11)continue;
+    const H=(row?32:49)+woods()*32+14*sin(32*a+row);
+    place(w*a,g-U*(row?32:54),U*H/70,()=>{
+     c.scale(.62+woods()*.46,1);
+     for(let j=0;j<6;j++){
+      const y=-70+j*10,r=4+j*2;
+      paint('M0 '+y+'l'+r+' 18q-'+r+' 4 -'+(2*r)+' 0Z',row?'#173946':'#325369');
+      if(woods()<.53)stroke('M-1 '+(y+5)+'l-'+(r*.74)+' 11',row?'#7597aa':'#69899f',1.45)
+     }
+    })
+   }
+   c.restore()
+  }
+  halo(c,w*.5,g-63*U,w*.8,39*U,'#8bb4d146');
   function spruce(x,y,size,lit){
    place(x,y,size,()=>{
     const width=.96+rng()*.24,lean=rng()*7-3.5,wind=rng()>.5?1:-1,load=.34+.33*rng();
@@ -638,7 +681,12 @@ function village(c,w,h,g,t){
   c.fillStyle=gradient(c.createLinearGradient(0,g-49*U,0,g+8*U),['#a7cbe1','#517898','#31567500']);c.fill();c.restore();
   c.save();
   for(let i=0;i<24;i++){
-   const a=i/23;cottage(w*a,ridge(a)+U*(rnd()*7-1),U*(.31+.28*rnd()),i,true)
+   const a=i/23+(rnd()-.5)*.017,d=Math.abs(a-.5);
+   if(d<.135)continue;
+   const fade=Math.max(0,Math.min(1,(.24-d)/.105));
+   c.save();c.globalAlpha*=.92-.68*fade;
+   if(fade>.05)c.filter='blur('+(1.36*fade*U*c.getTransform().a)+'px)';
+   cottage(w*a,ridge(a)+U*(rnd()*7-1),U*(.31+.23*rnd()),i,true);c.restore()
   }
   c.restore();
   place(w*(small?.79:.825),g-31*U,U,()=>{
@@ -654,8 +702,8 @@ function village(c,w,h,g,t){
  for(let side of [-1,1]){
   const left=side<0,at=a=>w*(left?a:1-a);
   if(still){
-   inn(at(left?.225:.206),g-15*U,U*(left?.87:.74), left?1:0);
-   if(!small)cottage(at(.281),g-22*U,.61*U,left?1:2);
+   if(left)inn(at(.217),g-13*U,U*.91,1);
+   if(!small&&left)cottage(at(.279),g-22*U,.59*U,1);
   }
 
   function birch(x,y,k,seed){
@@ -686,12 +734,12 @@ function village(c,w,h,g,t){
   }
 
   if(still){
-   birch(at(left?.193:.195),g-5*U,U*(left?.87:.95),left?518:702);
+   birch(at(left?.182:.14),g-5*U,U*(left?.87:.95),left?518:702);
   }
-  cottage(at(left?.045:.064),g-5*U,(left?1.42:1.26)*U,left?1:0);
-  if(still)inn(at(left?.139:.141),g+U,U*(left?1.1:1.03),left?0:1);
+  if(left)cottage(at(.041),g-6*U,1.27*U,1);else cottage(at(.202),g-13*U,.94*U,2);
+  if(still){if(left)inn(at(.13),g+U,U*1.14,0);else lodge(at(.076),g+2*U,U*1.17)}
   if(!still)continue;
-  if(!small)place(at(.183),g,U,()=>{
+  if(!small&&left)place(at(.183),g,U,()=>{
    c.scale(left?1:-1,1);
    const span=.078*w/U;
    stroke('M0 -53Q'+span*.5+' -25 '+span+' -52','#3e3842',1.25);
@@ -701,7 +749,7 @@ function village(c,w,h,g,t){
     if(j===7){box(X-.4,Y,.8,8,amber);lanternStar(X,Y+10,6)}
    }
   })
-  for(const a of [.05,.141,.212]){
+  for(const a of (left?[.041,.13,.217]:[.047,.11,.202])){
    const x=at(a),y=g+U*(a>.2?-14:a>.1?2:-4);
    halo(c,x,y,55*U,5*U,'#05152ccc');
    for(let j=-1;j<=1;j++){
