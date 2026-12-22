@@ -570,7 +570,7 @@ function village(c,w,h,g,t){
   }
   for(let j=0;j<105;j++)fir(w*j/104,g-U*31,U*(.4+.64*rng()),false,true);
   halo(c,w*.5,g-82*U,w*.94,56*U,'#91b9d850');
-  for(const [x,s,l] of [[.012,1.43,0],[.077,1.16,1],[.101,.96,0],[.186,1.24,0],[.263,1.03,0],[.306,1.17,1],[.332,.81,0],[.677,.84,0],[.704,1.13,1],[.749,.96,0],[.874,1.26,0],[.934,1.2,1],[.983,1.49,0]])fir(x*w,g-30*U,s*U,l,false);
+  for(const [x,s,l] of [[.012,1.43,0],[.077,1.16,0],[.101,.96,0],[.186,1.24,0],[.263,1.03,0],[.306,1.17,1],[.332,.81,0],[.677,.84,0],[.704,1.13,1],[.749,.96,0],[.874,1.26,0],[.934,1.2,0],[.983,1.49,0]])fir(x*w,g-30*U,s*U,l,false);
   const ridge=a=>g-U*(33+11*cos(a*14));
   c.save();c.beginPath();c.moveTo(0,g+8*U);
   for(let j=0;j<=160;j++)c.lineTo(w*j/160,ridge(j/160)-U);
@@ -599,6 +599,36 @@ function village(c,w,h,g,t){
   }
   cottage(at(left?.045:.064),g-5*U,(left?1.42:1.26)*U,left?1:0);
   if(still)inn(at(left?.139:.141),g+U,U*(left?1.1:1.03),left?0:1);
+
+  function birch(x,y,k,seed){
+   const R=randomFrom(seed);
+   place(x,y,k,()=>{
+    halo(c,0,0,19,4,'#0d2344e0');
+    function limb(x,y,a,length,r,depth){
+     const X=x+sin(a)*length,Y=y-cos(a)*length,m=(x+X)/2+3*R()-1.5,b=(y+Y)/2;
+     const line='M'+x+' '+y+' Q'+m+' '+b+' '+X+' '+Y;
+     stroke(line,'#1c2e40',r+1);
+     stroke(line,depth<2?'#8ea9b9':'#c5ced4',r);
+     if(depth>1){
+      stroke('M'+(m-r*.42)+' '+b+'l'+r*.65+' -.6','#35495b',1);
+      if(Math.abs(a)>.35)stroke('M'+x+' '+(y-r*.42)+' Q'+m+' '+(b-r*.65)+' '+X+' '+(Y-r*.55),'#eef9ff',1.6)
+     }
+     if(depth===2&&R()>.42){halo(c,X,Y,7,7,'#ffb74a92');disk(c,X,Y,1.3,'#fff3bf')}
+     if(depth){
+      limb(X,Y,a*.85+R()*.6-.3,length*(.77+.13*R()),r*.71,depth-1);
+      limb(X,Y,a+(R()>.5?1:-1)*(.47+.54*R()),length*.72,r*.57,depth-1)
+     }
+    }
+    limb(0,0,-.05,30,5,5);
+    for(let side of [-1,1])limb(-1,-28,side*.74,23,2.6,4);
+    stroke('M-9 0Q0 -3 9 0',snow,2)
+   })
+  }
+  if(still){
+   birch(at(left?.087:.108),g+5*U,U*(left?.94:.82),left?187:435);
+   birch(at(left?.19:.197),g+2*U,U*(left?.77:1.04),left?518:702);
+   if(!small)birch(at(left?.293:.284),g-10*U,.65*U,left?41:92)
+  }
   if(!still)continue;
   place(at(.017),g+36*U,U,()=>{
    c.scale(-side,1);for(let j=0;j<6;j++){
