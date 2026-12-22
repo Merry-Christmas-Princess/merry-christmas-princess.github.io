@@ -456,8 +456,25 @@ function village(c,w,h,g,t){
   box(x-a*.65,y+b*.5,a*1.3,1.55,snow)
  }
 
+
+ function houseLayer(x,y,k,draw){
+  const depth=Math.min(1,Math.max(0,((g-y)/U+1)/57*.72+(1.17-k/U)*.32));
+  if(!still||depth<.055){place(x,y,k,draw);return}
+  const main=c,scale=Math.min(2.6,Math.max(1.4,k*main.getTransform().a));
+  const tile=document.createElement('canvas');
+  tile.width=Math.ceil(164*scale);tile.height=Math.ceil(180*scale);
+  c=tile.getContext('2d');c.scale(scale,scale);c.translate(82,155);
+  c.lineCap=c.lineJoin='round';
+  draw();
+  c.globalCompositeOperation='source-atop';
+  c.globalAlpha=depth*.43;box(-82,-155,164,180,'#7198b3');
+  c=main;c.save();c.globalAlpha*=1-depth*.43;
+  const blur=depth*depth*1.48*Math.max(.54,U)*c.getTransform().a;
+  if(blur>.13)c.filter='blur('+blur+'px)';
+  c.drawImage(tile,x-82*k,y-155*k,164*k,180*k);c.restore()
+ }
  function inn(x,y,k,kind){
-  place(x,y,k,()=>{
+  houseLayer(x,y,k,()=>{
    const high=kind===1,roof=high?-74:-46;
    halo(c,0,1,74,10,'#061529df');
    box(-43,roof,86,-roof,gradient(c.createLinearGradient(0,roof,0,0),high?['#402337','#a85943']:['#152d44','#316565']));
@@ -490,7 +507,7 @@ function village(c,w,h,g,t){
    c.beginPath();c.ellipse(x,y,a,b,angle,0,PI*2);c.fillStyle=color;c.fill()
   }
  function cottage(x,y,k,i,far=false){
-  place(x,y,k,()=>{
+  houseLayer(x,y,k,()=>{
    if(i%2)c.scale(-1,1);
    if(!still){
     if(far)return;
@@ -606,12 +623,12 @@ function village(c,w,h,g,t){
   for(let j=0;j<=160;j++)c.lineTo(w*j/160,ridge(j/160)-U);
   c.lineTo(w,g+8*U);c.closePath();
   c.fillStyle=gradient(c.createLinearGradient(0,g-49*U,0,g+8*U),['#a7cbe1','#517898','#31567500']);c.fill();c.restore();
-  c.save();c.globalAlpha*=.58;
+  c.save();
   for(let i=0;i<24;i++){
    const a=i/23;cottage(w*a,ridge(a)+U*(rnd()*7-1),U*(.31+.28*rnd()),i,true)
   }
   c.restore();
-  place(w*(small?.79:.825),g-31*U,U,()=>{
+  houseLayer(w*(small?.79:.825),g-31*U,U,()=>{
    box(-12,-82,24,82,'#475169');box(-12,-82,5,82,'#29304a');
    paint('M-17 -80L0 -134L17 -80Z','#173349');paint('M-17 -80L0 -134L-5 -85Z','#abcde8');
    stroke('M-16 -81H16M-12 -53H12',snow,2);
