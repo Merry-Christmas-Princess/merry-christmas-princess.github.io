@@ -413,7 +413,7 @@ function snowFriends(c,w,h,g,scene,byForest=false){
    c.restore();return
   }
   if(scene){
-    const x=w*(w<h?.172:.777),y=min(h-7,g+h*(w<h?.14:.103)),sz=min(w*.194,h*.178);
+    const x=w*(w<h?.172:.742),y=min(h-7,g+h*(w<h?.14:.103)),sz=min(w*.194,h*.178);
     winterFox(c,x,y,sz,scene);
     if(!scene.target){
       const side=x>w*.5?-1:1;
@@ -956,12 +956,6 @@ function village(c,w,h,g,t){
     const X=w*.711-34*U-(1-who)*29*U-(1-p)*Math.min(33*U,.021*w);
     print(X+U*(index%2?4:-4),g-U*(19-who*7+3*p+(index%2?1:-1)),t-T-offset,true)
    }
-   for(let n=0;n<11;n++){
-    const index=Math.floor(t*4.2/PI)-n,T=index*PI/4.2;
-    if(T<0||Math.abs(cos(T*.19))<.32)continue;
-    const X=w*.104+U*(24*(1+sin(T*.19))+who*(small?36:30));
-    print(small?X:w*.134+1.15*(X-w*.134),g+U*(79-who*3.45+(index%2?1.6:-1.6)),t-T,false)
-   }
   }
  }
  if(!still)for(let j=0;j<2;j++){
@@ -1013,8 +1007,9 @@ function village(c,w,h,g,t){
    })
   }
  }
- function figure(x,y,k,i,walk,arm=0,seated=false){
+ function figure(x,y,k,i,walk,arm=0,seated=false,pose=null){
   place(x,y,k*(small?2.08:1.62),()=>{
+   if(pose)c.scale(pose.dir,1);
    const coat=['#a63543','#1d6869','#96542b','#415287','#7e3354'][i%5],scarf=[amber,'#e4614b','#fff1d2','#ffba53','#8edbd2'][i%5];
    halo(c,0,1,14,3,'#06162bdd');
    for(let s of [-1,1]){
@@ -1022,14 +1017,16 @@ function village(c,w,h,g,t){
     stroke('M'+s*3+' -12L'+a+' -2','#172436',3.4);
     stroke('M'+a+' -1h3','#321f2b',2.5)
    }
-   c.translate(0,seated?4:-Math.abs(walk)*1.1);
+   c.translate(0,seated?4:pose?pose.bend: -Math.abs(walk)*1.1);
+   if(pose){c.translate(0,-10);c.rotate(pose.lean);c.translate(0,10)}
    paint('M-7 -10L-5 -22Q0 -27 5 -22L8 -10Q2 -8 -7 -10',coat);
    stroke('M-6 -10Q0 -8 7 -10',scarf,1.45);
    paint('M-7 -10L-5 -22Q-1 -25 4 -22L7 -10Z',gradient(c.createLinearGradient(-6,0,7,0),['#151b3580','#ffffff17','#ffcf7461']));
    stroke('M1 -21V-10','#43193088',.75);
    for(let j=0;j<3;j++)disk(c,2,-18+j*3,.68,amber);
-   const faceDir=i===1?1:-1,feel=seated?Math.max(0,-arm):0;
+   const faceDir=i===1?1:-1,feel=seated?Math.max(0,-arm):pose?pose.laugh||0:0;
    c.save();
+   if(pose){c.translate(0,-23);c.rotate(pose.nod||0);c.translate(0,23)}
    if(seated){c.scale(faceDir,1);c.translate(0,-22);c.rotate(.22*feel+.07*Math.max(0,arm));c.translate(0,22)}
    disk(c,0,-28,5.8,'#412936');disk(c,1,-27,5,'#f1b78e');
    for(let s of [-1,1]){
@@ -1039,6 +1036,7 @@ function village(c,w,h,g,t){
    if(feel){c.save();c.globalAlpha*=feel;disk(c,3.9,-25.6,1.65,'#f25e66');disk(c,-2,-25.6,1.5,'#ef6961');c.restore()}
    disk(c,-2.4,-25.8,1,'#e58978');disk(c,4.4,-25.8,.85,'#e58978');
    stroke(feel>.45?'M-1 -25Q1 -22.5 3 -25':'M0 -24.8Q1 -23.7 2 -24.8',timber,.55);
+   if(pose&&pose.talk)oval(1,-24.7,1.25,pose.talk*(.52+.42*sin(t*16)),0,'#7b3532');
    paint('M-6 -29Q-5 -38 2 -36Q6 -35 6 -29Z',coat);
    for(let j=-4;j<5;j+=2)stroke('M'+j+' -30l.5 -3','#fff5dc65',.67);
    stroke('M-6 -29H6',snow,2);disk(c,1,-36,2.2,snow);c.restore();
@@ -1050,26 +1048,64 @@ function village(c,w,h,g,t){
      stroke('M'+s*4+' -21Q'+s*8+' '+(-15-5*reach)+' '+X+' '+Y,coat,3.4);
      disk(c,X,Y,2.05,scarf);disk(c,X-s,Y-1.1,.91,scarf);continue
     }
-    const cycle=(t+i*4.4)%13;
-    const rub=i===1?smooth(clip((cycle-1)*1.5))*smooth(clip((4.6-cycle)*1.6)):0;
-    const tuck=(i===1||i===0&&s<0)?smooth(clip((cycle-8)*1.6))*smooth(clip((10.4-cycle)*1.7)):0;
-    const a=(s*(7+arm*2)-walk*2)*(1-rub-tuck)+s*(rub*1.4+tuck*4);
-    const b=(-14-arm*13)*(1-rub-tuck)+rub*(-18+s*1.2*sin(10*t))+tuck*(-22+.7*sin(t*5));
-    stroke('M'+s*4+' -21L'+a+' '+b,coat,3.3);disk(c,a,b,1.9,scarf)
+    if(pose){
+     const [X,Y]=s>0?pose.hand:pose.other;
+     stroke('M'+s*4+' -21Q'+(s*8+X*.28)+' '+Math.max(-20,Y+4)+' '+X+' '+Y,coat,3.8);
+     disk(c,X,Y,2.14,scarf);disk(c,X-.9,Y-1,1.1,scarf)
+    }
    }
-   if(i===0){box(-4,-19,11,9,'#db3842');box(.5,-19,2,9,amber);box(-4,-16,11,1,amber)}
   })
  }
  if(!still){
-  const u=(sin(t*.19)+1)/2,step=sin(t*4.2)*cos(t*.19);
-  c.save();if(!small){c.translate(w*.134,g+U*79);c.scale(1.15,1.15);c.translate(-w*.134,-g-U*79)}
-  figure(w*.104+u*U*48,g+U*79,U*.92,0,step);
-  figure(w*.104+u*U*48+(small?36:30)*U,g+U*76,U*.78,1,step);
-  c.restore();
-  const ax=w*.817,bx=w*.88,ay=g+U*36;
-  const q=(1-cos(t*2.06))/2;
-  figure(ax,ay,U*(small?.66:.76),3,0,pow(1-q,4));figure(bx,ay+2*U,U*(small?.63:.73),0+4,0,pow(q,4));
-  disk(c,ax+(bx-ax)*q,ay-U*((small?37:36)+140*q*(1-q)),3.4*U,'#ffffff');
+  const ramp=(x,a,b)=>smooth(clip((x-a)/(b-a)));
+  const pulse=(x,a,b,d,e)=>ramp(x,a,b)-ramp(x,d,e);
+  const scale=small?2.08:1.62;
+  for(let j=0;j<2;j++){
+   const beat=(t+5.3*j)%10.6,talk=pulse(beat,.1,.65,3.65,4.6);
+   const laugh=pulse(beat,7.15,7.82,9.05,9.91),nod=pulse(beat,5.6,5.85,6,6.34);
+   const swing=sin(beat*4.1);
+   const pose={dir:j?-1:1,lean:.045+talk*.05-laugh*.08,nod:.14*nod+.05*talk*swing-.12*laugh,
+    bend:sin(t*2.3+j)*.24+ laugh*(.28+.72*sin(14*t)),laugh,talk,
+    hand:[7+talk*(4+swing)-laugh*5.7,-15-talk*(5+2.1*swing)-9.4*laugh],
+    other:[-6+talk*3+4*laugh,-14-talk*(2+sin(beat*3))-3*laugh]};
+   figure(w*.136+(j?1:-1)*21*U,g+U*(78-3*j),U*(j?.92:1.02),j,0,0,false,pose)
+  }
+  halo(c,w*.136,g+78*U,41*U,7*U,'#ffb55522');
+  const make=t%7.8,scoop=pulse(make,.2,1.1,1.65,2.64),pat=pulse(make,2,2.9,5.96,6.72);
+  const tap=pat*(.5+.5*cos(6.4*make)),reach=pat*(1.6*tap+3);
+  const maker={dir:-1,lean:.09+.55*scoop+.11*pat,bend:5*scoop+.5*tap,nod:.22*scoop-.1*pat,
+   hand:[7+reach,-14+7*scoop-pat*(6+3*sin(make*2))],other:[-5+9*scoop+10*pat,-14+5*scoop-1.8*pat]};
+  const mx=.711*w+U*21,my=g+.011*h+U*3;
+  figure(mx,my,U*1.04/scale,2,0,0,false,maker);
+  for(let n=0;n<5;n++){
+   const p=(make*1.02+n*.2)%1;
+   if(pat>.6)disk(c,mx-U*(12+sin(n*4)*2+p*4),my-U*(20-18*p),U*(1-p)*1.17,snow)
+  }
+
+  const half=2.55,flight=.83,release=1.19,land=release+flight;
+  const round=Math.floor(t/half),clock=t-round*half,thrower=round%2;
+  function kid(j,sending,u,draw){
+    const dir=j?-1:1,k=U*(j?1.18:1.23),x=w*(j?.847:.787),y=g+U*(37+2*j);
+    const prep=sending?pulse(u,.24,.83,.84,release):0;
+    const arc=sending?pulse(u,.83,release,release+.09,1.78):0;
+    const ready=sending?0:ramp(u,1.25,land);
+    const absorb=sending?0:ramp(u,land,half);
+    const take=ready-absorb;
+    const tilt=-.19*prep+.17*arc+.085*take;
+    const bend=2.2*prep-arc+take+absorb*(1-absorb)*7;
+    const X=6-10*prep+6*arc+5*take,Y=-18-9*prep-8*arc-4*take;
+    const pose={dir,lean:tilt,bend,nod:-.18*pulse(u,1.15,1.51,1.69,2.2),
+     hand:[X,Y],other:[-5+7*(sending?1-ramp(u,.22,.82):ready),-14-4*(sending?1-ramp(u,.65,1.27):ready)]};
+    if(draw)figure(x,y,k/scale,j?4:3,0,0,false,pose);
+    return [x+dir*k*(X*cos(tilt)-(Y+8)*sin(tilt)),y+k*(bend-10+X*sin(tilt)+(Y+8)*cos(tilt))]
+  }
+  const A=kid(thrower,true,clock,true),B=kid(1-thrower,false,clock,true);
+  let ball=clock<release?A:B;
+  if(clock>=release&&clock<land){
+   const p=(clock-release)/flight,F=kid(thrower,true,release,false),G=kid(1-thrower,false,land,false);
+   ball=[F[0]+(G[0]-F[0])*p,F[1]+(G[1]-F[1])*p-4*p*(1-p)*U*(29+3*sin(round*2))]
+  }
+  disk(c,ball[0],ball[1],3.65*U,'#a5c9e4');disk(c,ball[0]-.45*U,ball[1]-.65*U,3.02*U,'#f9feff');
   const benchX=w*.945,benchY=g+U*68;
   c.save();if(!small){c.translate(benchX,benchY);c.scale(1.22,1.22);c.translate(-benchX,-benchY)}
   place(benchX,benchY,U*1.53,()=>{
