@@ -491,9 +491,14 @@ function village(c,w,h,g,t){
   })
  }
  if(still){
+  const ridge=a=>g-U*(33+11*cos(a*14));
+  c.save();c.beginPath();c.moveTo(0,g+8*U);
+  for(let j=0;j<=160;j++)c.lineTo(w*j/160,ridge(j/160)-U);
+  c.lineTo(w,g+8*U);c.closePath();
+  c.fillStyle=gradient(c.createLinearGradient(0,g-49*U,0,g+8*U),['#a7cbe1','#517898','#31567500']);c.fill();c.restore();
   c.save();c.globalAlpha*=.58;
   for(let i=0;i<24;i++){
-   const a=i/23;cottage(w*a,g-U*(33+11*cos(a*14)+rnd()*12),U*(.31+.28*rnd()),i,true)
+   const a=i/23;cottage(w*a,ridge(a)+U*(rnd()*7-1),U*(.31+.28*rnd()),i,true)
   }
   c.restore();
   place(w*(small?.79:.825),g-31*U,U,()=>{
