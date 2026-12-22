@@ -2557,7 +2557,7 @@ for(let s of [-1,1]){
  C(x,3.81,z,.49,.53,.49,iron);glow(x,3.37,z+.24);pool(x,z,6,0xffcc77,.78)
  }
 }
-for(let j=-3;j<=3;j++)house(j*8.7,-15.4,j+3);
+for(let j=-3;j<=3;j++)house(j*8.16,-15.4,j+3);
 
 for(let side of [-1,1]){
  for(let j=0;j<13;j++){
@@ -2661,7 +2661,7 @@ function hit(el,x,y,w,h){
  el.style.width=w+'px';el.style.height=h+'px';el.style.transform='translate('+(x-w*.5)+'px,'+(y-h*.5)+'px)'
 }
 function playCast(o,t){
- const {w,h}=o,small=w<h,now=performance.now(),sz=min(h*.074,w*.083),x=w*(small?.17:.778),y=h*(small?.922:.935);
+ const {w,h}=o,small=w<h,now=performance.now(),sz=min(h*.074,w*.077),x=w*(small?.098:.778),y=h*(small?.946:.935);
  const u=(now-(o.waveAt||-99999))*.001,jump=ease(u/.16)*(1-ease((u-1.42)/.49));
  placeModel(guest,x,y,5.4,sz,w,h);
  guest.rotateY((small?.48:-.56)+.13*sin(t*1.31));
@@ -2778,7 +2778,7 @@ proto.update=function(dt){
    lastCheck=performance.now();frameCount=0;
  }
  const end=max(21.5,14.6*h/w);
- if(this.sleigh.nextSibling!==view)this.sleigh.after(view);
+ if(this.canvas.nextSibling!==view)this.canvas.after(view);
  if(this.bg.nextSibling!==cache)this.bg.after(cache);
  if(sw!==w||sh!==h){
    sw=w;sh=h;cam.aspect=w/h;cam.updateProjectionMatrix();cam.position.set(0,3.25,end);
@@ -2795,7 +2795,7 @@ proto.update=function(dt){
      const mist=still.createLinearGradient(0,0,0,cache.height);
      mist.addColorStop(0,'#0000');mist.addColorStop(.34,'#0000');mist.addColorStop(.66,'#000e');mist.addColorStop(.85,'#000');mist.addColorStop(1,'#0006');
      still.fillStyle=mist;still.fillRect(0,0,cache.width,cache.height);still.restore();
-     const px=cache.width*(w<h?.22:.739),py=cache.height*(w<h?.922:.935),radius=min(h*.088,w*.096)*cache.width/w;still.save();still.translate(px,py);still.scale(radius,radius*.24);const shade=still.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,"#182a4aca");shade.addColorStop(1,"#22396300");still.fillStyle=shade;still.fillRect(-1,-1,2,2);still.restore()
+     const px=cache.width*(w<h?.098:.778),py=cache.height*(w<h?.946:.935),radius=min(h*.088,w*.096)*cache.width/w;still.save();still.translate(px,py);still.scale(radius,radius*.24);const shade=still.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,"#182a4aca");shade.addColorStop(1,"#22396300");still.fillStyle=shade;still.fillRect(-1,-1,2,2);still.restore()
    }
    renderer.setPixelRatio(min(1.16,devicePixelRatio,Math.sqrt(1300000/(w*h)))*density);
    renderer.setSize(w,h,false)
